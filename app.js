@@ -1,0 +1,303 @@
+'use strict';
+const subjects = ['Anatomy','Physiology','Biochemistry','Community Medicine'];
+const targets = {Lecture:75, Practical:80};
+const pages = {home:'Overview',mess:'Mess menu',classes:'Timetable',attendance:'Attendance',notices:'Notices',academics:'Academics',life:'Student life',groups:'Groups',profile:'My profile'};
+const key = 'campusone.asimsr.2026.v1';
+const main = document.querySelector('main');
+const nav = document.querySelector('#nav');
+const theme = document.querySelector('#theme');
+const formatter = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',weekday:'long',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const clock = (date = new Date()) => {
+  const p = Object.fromEntries(formatter.formatToParts(date).map(({type,value})=>[type,value]));
+  return {date:p.year+'-'+p.month+'-'+p.day,day:p.weekday,time:p.hour+':'+p.minute};
+};
+const dateAt = (date) => new Date(date+'T12:00:00+05:30');
+const prettyDate = (date) => dateAt(date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long'});
+const time = (value) => {
+  const [h,m] = value.split(':').map(Number);
+  return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');
+};
+const range = (start,end) => time(start)+' – '+time(end);
+const escape = (value) => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defaultState = {profile:null,attendance:[],theme:'light',votes:{}};
+let state = defaultState;
+let statusTimer;
+try { state = {...defaultState,...JSON.parse(localStorage.getItem(key))}; } catch {}
+let selectedMenu = '';
+let selectedClass = '';
+let audience = 'All audiences';
+
+function status(message) {
+  const el = document.querySelector('#status');
+  el.textContent = message;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(()=>{el.textContent='';},4500);
+}
+function save(patch) {
+  const next = {...state,...patch};
+  try {localStorage.setItem(key,JSON.stringify(next));}
+  catch {status('Browser storage is unavailable or full. Changes could not be saved.');return false;}
+  state = next;
+  return true;
+}
+function groupFor(roll) {
+  const n = Number(roll);
+  return n>=1&&n<=83?'A':n>=84&&n<=166?'B':n>=167&&n<=250?'C':'';
+}
+function renderTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  theme.textContent = state.theme==='dark'?'Light mode':'Dark mode';
+}
+theme.onclick = () => {if(save({theme:state.theme==='dark'?'light':'dark'}))renderTheme();};
+function page() {
+  const route = location.hash.slice(1);
+  return Object.hasOwn(pages,route)?route:'home';
+}
+function pill(value) {return '<span class="pill">'+escape(value)+'</span>';}
+function link(route,label) {return '<a class="button secondary" href="#'+route+'">'+escape(label)+'</a>';}
+function head(title,description) {
+  return '<header class="page-head"><h1>'+escape(title)+'</h1><p class="meta">'+escape(description)+'</p></header>';
+}
+function entries(items,empty) {return items.length?items.join(''):'<p class="meta">'+escape(empty)+'</p>';}
+function card(title,body) {return '<section class="card"><h2>'+escape(title)+'</h2>'+body+'</section>';}
+function safeUrl(value) {
+  if (!value) return '';
+  try { const url = new URL(value,location.href);return ['http:','https:'].includes(url.protocol)?escape(url.href):''; } catch {return '';}
+}
+function shared(items,empty) {
+  return entries(items.map(item=>{
+    const url = safeUrl(item.url);
+    return '<article class="entry"><h3>'+escape(item.title)+'</h3>'+
+      (item.date||item.audience?'<p class="meta">'+escape([item.date,item.audience].filter(Boolean).join(' · '))+'</p>':'')+
+      (item.text?'<p>'+escape(item.text)+'</p>':'')+
+      (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Open '+escape(item.title)+'</a>':'')+'</article>';
+  }),empty);
+}
+function mealDishes(date,name) {
+  const dishes = CAMPUS.menus[date]?.[name];
+  return dishes?.length?dishes.join(' · '):'Dishes to be announced';
+}
+function mealFor(now) {
+  const current = CAMPUS.mealTimes.find(([,start,end])=>now.time>=start&&now.time<end);
+  const next = CAMPUS.mealTimes.find(([,start])=>start>now.time);
+  const tomorrow = new Date(dateAt(now.date).getTime()+86400000);
+  return {meal:current??next??CAMPUS.mealTimes[0],date:current||next?now.date:clock(tomorrow).date,live:!!current};
+}
+function featured(now) {
+  const {meal:[name,start,end],date,live} = mealFor(now);
+  return '<section class="card featured"><div class="row"><div><div class="'+(live?'live':'meta')+'">'+(live?'Serving now':'Next meal')+'</div><h2>'+name+'</h2></div>'+pill((date!==now.date?'Tomorrow · ':'')+range(start,end))+'</div><p>'+escape(mealDishes(date,name))+'</p>'+link('mess','Full mess menu')+'</section>';
+}
+function classRows(date) {
+  if(date<CAMPUS.effectiveFrom)return [];
+  const day=clock(dateAt(date)).day;
+  const rows=CAMPUS.timetableOverrides[date]??CAMPUS.timetable[day]??[];
+  if(day!=='Saturday')return rows;
+  const saturday=Math.ceil(Number(date.slice(-2))/7);
+  return rows.map(row=>row[0]==='10:00'&&row[2]==='Anatomy / Physiology'
+    ?[row[0],row[1],saturday%2?'Anatomy':'Physiology',...row.slice(3)]:row);
+}
+function classList(rows,now,date) {
+  return entries(rows.map(([start,end,subject,type,group,detail])=>{
+    const live = now.date===date&&now.time>=start&&now.time<end;
+    return '<article class="entry"><div class="row"><strong>'+escape(subject)+'</strong><span class="'+(live?'live':'meta')+'">'+range(start,end)+(live?' · In progress':'')+'</span></div><div class="meta">'+escape([type,group,detail].filter(Boolean).join(' · '))+'</div></article>';
+  }),'No sessions listed for this date.');
+}
+function home(now) {
+  const next = classRows(now.date).filter(([,end])=>end>now.time).slice(0,3);
+  return '<section class="hero"><div class="eyebrow">ASIMSR · MBBS 2026</div><h1>'+escape(state.profile?.name?'Hello, '+state.profile.name:'Your campus day')+'</h1><p>Ajay Sangaal Institute of Medical Science and Research</p><p>'+prettyDate(now.date)+' · India time</p></section>'+
+    '<div id="meal-feature">'+featured(now)+'</div><div class="grid">'+
+    card('Today’s classes','<div id="today-classes">'+(next.length?classList(next,now,now.date):'<p class="meta">No more sessions listed today.</p>')+'</div><p>'+link('classes','View timetable')+'</p>')+
+    card('Latest notices',shared(CAMPUS.notices.slice(0,3),'No notices published yet.')+'<p>'+link('notices','See notices')+'</p>')+
+    card('My attendance','<p class="meta">'+state.attendance.length+' recorded sessions · 75% lectures · 80% practicals</p>'+link('attendance','Track attendance'))+
+    card('Coming up',shared(CAMPUS.events.filter(item=>!item.date||item.date>=now.date).slice(0,3),'No upcoming events or exams listed.')+'<p>'+link('life','Student life')+'</p>')+'</div>';
+}
+function dateField(id,date) {return '<label>Choose date <input id="'+id+'" type="date" required value="'+escape(date)+'"></label>';}
+function mess(now) {
+  const date=selectedMenu||now.date;
+  return head('Mess menu','Serving times follow India Standard Time.')+'<div id="meal-feature">'+featured(now)+'</div>'+
+    '<section class="card"><div class="row"><h2>'+prettyDate(date)+'</h2>'+dateField('menu-date',date)+'</div>'+
+    CAMPUS.mealTimes.map(([name,start,end])=>'<article class="entry"><div class="row"><strong>'+name+'</strong>'+pill(range(start,end))+'</div><div class="meta">'+escape(mealDishes(date,name))+'</div></article>').join('')+'</section>';
+}
+function classes(now) {
+  const date=selectedClass||now.date;
+  const updates=CAMPUS.departmentUpdates[date]??[];
+  const group=state.profile?.group;
+  return head('Class timetable','MBBS 2026 · 9 am–5 pm · Lunch break 12–1 pm')+
+    '<section class="card"><div class="row"><h2>'+prettyDate(date)+'</h2>'+dateField('class-date',date)+'</div><div id="class-rows">'+classList(classRows(date),now,date)+'</div></section>'+
+    (updates.length?'<div class="section">'+card('Biochemistry department update',classList(updates.filter(row=>!group||!row[4]||row[4]===group).map(row=>row[4]?[...row.slice(0,4),'Practical group '+row[4]]:row),now,date))+'</div>':'');
+}
+function forecast(present,total,target) {
+  if(!total)return {percent:null,message:'No sessions recorded'};
+  const percent=100*present/total;
+  const balance=100*present-target*total;
+  if(balance>=0) {const count=Math.floor(balance/target);return {percent,message:'Can miss '+count+' more '+(count===1?'session':'sessions')};}
+  const count=Math.ceil(-balance/(100-target));
+  return {percent,message:'Attend '+count+' consecutive '+(count===1?'session':'sessions')+' to reach '+target+'%'};
+}
+function options(values,selected='') {
+  return values.map(value=>'<option'+(selected===value?' selected':'')+'>'+escape(value)+'</option>').join('');
+}
+function attendance(now) {
+  const cards=subjects.map(subject=>card(subject,Object.entries(targets).map(([type,target])=>{
+    const records=state.attendance.filter(row=>row.subject===subject&&row.type===type);
+    const present=records.filter(row=>row.mark==='Present').length;
+    const result=forecast(present,records.length,target);
+    return '<div class="entry"><div class="row"><strong>'+type+'</strong>'+pill(result.percent===null?'—':result.percent.toFixed(1)+'%')+'</div>'+
+      '<progress aria-label="'+subject+' '+type+' attendance" value="'+(result.percent??0)+'" max="100"></progress><div class="meta">'+present+'/'+records.length+' attended · Target '+target+'%</div><div>'+result.message+'</div></div>';
+  }).join(''))).join('');
+  const history=[...state.attendance].sort((a,b)=>b.date.localeCompare(a.date)).map(row=>
+    '<div class="entry row"><div><strong>'+escape(row.subject)+'</strong><div class="meta">'+escape([row.date,row.start||null,row.type,row.mark].filter(Boolean).join(' · '))+'</div></div><div class="actions"><button class="secondary" data-edit="'+escape(row.id)+'">Edit</button><button class="secondary" data-remove="'+escape(row.id)+'">Delete</button></div></div>');
+  return head('Attendance','Personal records saved in this browser.')+card('Record a session',
+    '<form id="attendance-form" class="form"><label>Subject<select name="subject">'+options(subjects)+'</select></label><label>Session type<select name="type">'+options(Object.keys(targets))+'</select></label>'+
+    '<label>Date<input name="date" type="date" required value="'+now.date+'" max="'+now.date+'"></label><label>Start time (helps distinguish multiple sessions)<input name="start" type="time"></label>'+
+    '<label>Attendance<select name="mark">'+options(['Present','Absent'])+'</select></label><div class="actions wide"><button>Save session</button><button type="button" id="cancel-edit" class="secondary" hidden>Cancel edit</button></div></form>')+
+    '<div class="grid section">'+cards+'</div>'+card('Session history',entries(history,'Your saved sessions will appear here.'));
+}
+function profile() {
+  const p=state.profile??{};
+  const avatar=p.photo?'<img class="avatar" alt="Profile photo" src="'+escape(p.photo)+'">':'';
+  return head('My profile','Optional. Your details and attendance are stored on this device.')+card('Student details',
+    avatar+'<form id="profile-form" class="form"><label>Name<input name="name" maxlength="80" value="'+escape(p.name)+'" required></label>'+
+    '<label>Roll number<input name="roll" type="number" min="1" max="250" value="'+escape(p.roll)+'" required></label>'+
+    '<label>Section<input name="section" maxlength="30" value="'+escape(p.section)+'"></label><label>Hostel<input name="hostel" maxlength="60" value="'+escape(p.hostel)+'"></label>'+
+    '<label>Practical group<select name="group">'+options(['From roll number','A','B','C'],p.groupChoice)+'</select></label>'+
+    '<label>Photo (JPEG, PNG or WebP, up to 1 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
+    '<label>Status<input name="status" maxlength="80" value="'+escape(p.status)+'"></label><label>Interests<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
+    '<label>Clubs<input name="clubs" maxlength="100" value="'+escape(p.clubs)+'"></label>'+
+    '<div class="actions wide"><button>Save profile</button>'+(p.group?pill('Current group '+p.group):'')+'</div></form>')+
+    '<div class="section">'+card('Backup','<p>Keep a copy of your profile and attendance when changing browsers or devices.</p><div class="actions"><button id="export">Download backup</button><label>Restore backup<input type="file" id="import" accept=".json,application/json"></label></div>')+'</div>';
+}
+function noticePage() {
+  const audiences=['All audiences',...new Set(CAMPUS.notices.map(n=>n.audience).filter(Boolean))];
+  const filtered=CAMPUS.notices.filter(n=>audience==='All audiences'||!n.audience||n.audience===audience);
+  return head('Notices','Updates for the batch, hostels and groups.')+
+    card('Announcements','<label>Audience<select id="audience">'+options(audiences,audience)+'</select></label>'+shared(filtered,'No notices for this selection.'));
+}
+function academicPage() {
+  return head('Academics','MBBS 2026 study materials and academic dates.')+'<div class="grid">'+
+    subjects.map(subject=>card(subject,shared(CAMPUS.resources.filter(r=>r.audience===subject),'No resources published yet.'))).join('')+
+    card('Exams & assignments',shared(CAMPUS.events.filter(e=>e.kind==='Exam'||e.kind==='Assignment'),'No exams or assignments published yet.'))+
+    card('General resources',shared(CAMPUS.resources.filter(r=>!subjects.includes(r.audience)),'No shared resources published yet.'))+'</div>';
+}
+function life() {
+  const polls=CAMPUS.polls.map(p=>'<article class="entry"><h3>'+escape(p.title)+'</h3><div class="actions">'+p.options.map((choice,i)=>
+    '<button type="button" class="secondary" data-poll="'+escape(p.id)+'" data-option="'+i+'" aria-pressed="'+(state.votes[p.id]===i)+'">'+escape(choice)+(state.votes[p.id]===i?' ✓':'')+'</button>').join('')+'</div></article>');
+  return head('Student life','Events, clubs and campus resources.')+'<div class="grid">'+
+    card('Events',shared(CAMPUS.events.filter(e=>e.kind!=='Exam'&&e.kind!=='Assignment'),'No events published yet.'))+
+    card('Clubs',shared(CAMPUS.clubs,'No clubs listed yet.'))+
+    card('Polls','<p class="meta">Selections are saved on this device.</p>'+entries(polls,'No polls open.'))+
+    card('Lost and found',shared(CAMPUS.lostFound,'No items listed.'))+
+    card('Campus directory',shared(CAMPUS.directory,'No contacts listed yet.'))+'</div>';
+}
+function render() {
+  const now=clock();
+  const route=page();
+  nav.innerHTML=Object.entries(pages).map(([id,label])=>'<a href="#'+id+'"'+(route===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
+  const screens={home,mess,classes,attendance,notices:noticePage,academics:academicPage,life,profile,
+    groups:()=>head('Groups','WhatsApp groups for MBBS 2026.')+card('Group directory',shared(CAMPUS.groups,'No groups listed yet.'))};
+  main.innerHTML=screens[route](now);
+  document.title=pages[route]+' · CampusOne';
+}
+const id = () => typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+let editing='';
+main.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.target;
+  const values=Object.fromEntries(new FormData(form));
+  if(form.id==='attendance-form') {
+    const row={...values,id:editing||id()};
+    if(row.start && state.attendance.some(r=>r.id!==row.id&&r.date===row.date&&r.subject===row.subject&&r.type===row.type&&r.start===row.start)){
+      status('A session is already saved for that subject, date and time.');return;
+    }
+    if(save({attendance:[...state.attendance.filter(r=>r.id!==editing),row]})){editing='';render();status('Session saved.');}
+  }
+  if(form.id==='profile-form') {
+    const {photo,group,...fields}=values;
+    let photoUrl=state.profile?.photo??'';
+    if(photo.size) {
+      if(photo.size>1048576||!/^image\/(jpeg|png|webp)$/.test(photo.type)){status('Choose a JPEG, PNG or WebP up to 1 MB.');return;}
+      try {photoUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(photo);});}
+      catch {status('The photo could not be read.');return;}
+    }
+    if(save({profile:{...fields,id:state.profile?.id??id(),groupChoice:group,group:group==='From roll number'?groupFor(fields.roll):group,photo:photoUrl}})){
+      render();status('Profile saved.');
+    }
+  }
+});
+main.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  const {edit,remove,poll,option}=button.dataset;
+  if(edit) {
+    const row=state.attendance.find(r=>r.id===edit);
+    if(!row)return;
+    editing=edit;
+    const form=document.querySelector('#attendance-form');
+    for(const field of ['subject','type','date','start','mark'])form.elements[field].value=row[field]??'';
+    form.querySelector('button').textContent='Update session';
+    document.querySelector('#cancel-edit').hidden=false;
+    form.elements.subject.focus();
+  }
+  if(button.id==='cancel-edit'){editing='';render();}
+  if(remove&&confirm('Delete this attendance session?')&&save({attendance:state.attendance.filter(r=>r.id!==remove)})){
+    editing='';render();status('Session deleted.');
+  }
+  if(poll&&save({votes:{...state.votes,[poll]:Number(option)}})){render();status('Selection saved on this device.');}
+  if(button.id==='export'){
+    const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,profile:state.profile,attendance:state.attendance},null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='campusone-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+});
+const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(+dateAt(value))&&clock(dateAt(value)).date===value;
+function validBackup(data) {
+  const p=data?.profile;
+  return data?.version===1&&(p===null||(p&&typeof p.id==='string'&&typeof p.name==='string'&&
+    ['name','roll','section','hostel','groupChoice','group','status','interests','clubs','photo'].every(k=>typeof p[k]==='string')&&
+    (!p.photo||/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(p.photo))))&&Array.isArray(data.attendance)&&
+    new Set(data.attendance.map(r=>r?.id)).size===data.attendance.length&&
+    data.attendance.every(r=>r&&typeof r.id==='string'&&validDate(r.date)&&subjects.includes(r.subject)&&Object.hasOwn(targets,r.type)&&
+      ['Present','Absent'].includes(r.mark)&&(!r.start||/^([01]\d|2[0-3]):[0-5]\d$/.test(r.start)));
+}
+main.addEventListener('change',async event=>{
+  const {id,value,files}=event.target;
+  if(id==='menu-date'&&validDate(value)){selectedMenu=value;render();document.querySelector('#menu-date').focus();}
+  if(id==='class-date'&&validDate(value)){selectedClass=value;render();document.querySelector('#class-date').focus();}
+  if(id==='audience'){audience=value;render();document.querySelector('#audience').focus();}
+  if(id==='import'&&files.length) {
+    try{
+      if(files[0].size>4200000)throw new Error();
+      const backup=JSON.parse(await files[0].text());
+      if(!validBackup(backup))throw new Error();
+      if(confirm('Replace the profile and attendance on this device with this backup?')&&save({profile:backup.profile,attendance:backup.attendance})){
+        render();status('Backup restored.');
+      }
+    }catch{status('Choose a valid CampusOne backup.');}
+    event.target.value='';
+  }
+});
+let lastDate=clock().date;
+function refreshTime() {
+  const now=clock();
+  const route=page();
+  if(now.date!==lastDate&&['home','mess','classes'].includes(route)){render();}
+  lastDate=now.date;
+  const meal=document.querySelector('#meal-feature');
+  if(meal){const html=featured(now);if(meal.dataset.snapshot!==html){meal.innerHTML=html;meal.dataset.snapshot=html;}}
+  const today=document.querySelector('#today-classes');
+  if(today){
+    const rows=classRows(now.date).filter(([,end])=>end>now.time).slice(0,3);
+    const html=rows.length?classList(rows,now,now.date):'<p class="meta">No more sessions listed today.</p>';
+    if(today.dataset.snapshot!==html){today.innerHTML=html;today.dataset.snapshot=html;}
+  }
+  const classEl=document.querySelector('#class-rows');
+  if(classEl){
+    const date=selectedClass||now.date;
+    const html=classList(classRows(date),now,date);
+    if(classEl.dataset.snapshot!==html){classEl.innerHTML=html;classEl.dataset.snapshot=html;}
+  }
+}
+window.addEventListener('hashchange',()=>{editing='';render();main.focus();window.scrollTo(0,0);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTime();});
+setInterval(refreshTime,1000);
+renderTheme();
+render();
