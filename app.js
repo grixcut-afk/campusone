@@ -1,7 +1,7 @@
 'use strict';
 const subjects = ['Anatomy','Physiology','Biochemistry','Community Medicine'];
 const targets = {Lecture:75, Practical:80};
-const pages = {home:'Overview',mess:'Mess menu',classes:'Timetable',attendance:'Attendance',notices:'Notices',academics:'Academics',study:'Study material',life:'Student life',groups:'Groups',roles:'Roles',profile:'My profile'};
+const pages = {home:'Overview',mess:'Mess menu',classes:'Timetable',attendance:'Attendance',roles:'Roles',notices:'Notices',academics:'Academics',study:'Study material',groups:'Groups',life:'Student life',profile:'My profile'};
 const key = 'campusone.asimsr.2026.v1';
 const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
