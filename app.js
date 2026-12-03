@@ -256,11 +256,11 @@ function home(now) {
     '<h1>Today at ASIMSR</h1><p class="hero-college">Ajay Sangaal Institute of Medical Science and Research</p>'+
     '<p class="hero-date"><span class="hero-calendar" aria-hidden="true"></span><time datetime="'+now.date+'">'+prettyDate(now.date)+'</time></p>'+
     '<div class="hero-links"><a class="button hero-primary" href="#classes">Timetable</a>'+
-    '<a class="button hero-secondary" href="#attendance">Attendance</a></div></section>'+
+    '<a class="button hero-secondary" href="#attendance">Attendance · Coming soon</a></div></section>'+
     '<div id="meal-feature">'+featured(now)+'</div><div class="grid">'+
     card('Today’s classes','<div id="today-classes">'+(next.length?classList(next,now,now.date):'<p class="meta">No more sessions listed today.</p>')+'</div><p>'+link('classes','View timetable')+'</p>')+
     card('Latest notices',shared(CAMPUS.notices.slice(0,3),'No notices published yet.')+'<p>'+link('notices','See notices')+'</p>')+
-    card('My attendance','<p class="meta">'+state.attendance.length+' recorded sessions · 75% lectures · 80% practicals</p>'+link('attendance','Track attendance'))+
+    card('Attendance','<p class="meta">Coming soon</p>'+link('attendance','View attendance section'))+
     card('Coming up',shared(CAMPUS.events.filter(item=>!item.date||item.date>=now.date).slice(0,3),'No upcoming events or exams listed.')+'<p>'+link('life','Student life')+'</p>')+'</div><div class="grid">'+
     card('Student feedback','<p>Tell us how a part of CampusOne worked for you.</p><a class="button" href="feedback.html">Give feedback</a>')+
     card('Suggestions','<p>Have an idea for CampusOne? Suggest a feature for your batch.</p><a class="button" href="suggestions.html">Suggest a feature</a>')+'</div>';
@@ -318,6 +318,12 @@ function attendanceTimetable(now) {
     return '<article class="entry attendance-schedule"><div><strong>'+escape(label)+'</strong><div class="meta">'+escape(range(start,end)+' · '+note)+'</div></div>'+controls+'</article>';
   });
   return card('Mark daily classes','<label class="attendance-day">Class date <input type="date" id="attendance-date" value="'+date+'" max="'+now.date+'" min="'+CAMPUS.effectiveFrom+'"></label>'+entries(rows,'No classes are scheduled for this date.'));
+}
+function attendancePreview() {
+  return '<section class="attendance-preview"><div class="attendance-clock" aria-hidden="true">◷</div>'+
+    '<p class="eyebrow">Attendance</p><h1>Coming soon</h1>'+
+    '<p>Lecture and practical attendance tracking will be available in a future update.</p>'+
+    '<a class="button" href="#classes">View timetable</a></section>';
 }
 function attendance(now) {
   const cards=subjects.map(subject=>card(subject,Object.entries(targets).map(([type,target])=>{
@@ -402,7 +408,7 @@ function render() {
   const now=clock();
   const route=page();
   nav.innerHTML=Object.entries(pages).map(([id,label])=>'<a href="#'+id+'"'+(route===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
-  const screens={home,mess,classes,attendance,notices:noticePage,academics:academicPage,study:studyPage,life,profile,
+  const screens={home,mess,classes,attendance:attendancePreview,notices:noticePage,academics:academicPage,study:studyPage,life,profile,
     groups:()=>head('Groups','WhatsApp groups for MBBS 2026.')+card('Group directory',shared(CAMPUS.groups,'No groups listed yet.'))};
   main.innerHTML=screens[route](now);
   document.title=pages[route]+' · CampusOne';
