@@ -384,8 +384,8 @@ function profile() {
     '<input id="profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload profile photo" aria-describedby="profile-photo-hint"></label>'+
     '<p class="meta" id="profile-photo-hint">Profile photo<br>JPEG, PNG or WebP up to 5 MB</p></div>'+
     '<label>Name<input name="name" maxlength="80" value="'+escape(p.name)+'" required></label>'+
-    '<label>Roll number<input name="roll" type="number" min="1" max="250" value="'+escape(p.roll)+'" required></label>'+
-    '<label>Gender (optional)<input name="gender" maxlength="40" value="'+escape(p.gender)+'"></label>'+
+    '<label>Roll number<input name="roll" type="number" min="1" max="250" step="1" value="'+escape(p.roll)+'" required></label>'+
+    '<label>Gender (optional)<select name="gender"><option value="">Select gender</option>'+options(['Male','Female'],p.gender)+'</select></label>'+
     '<label>Status (optional)<input name="status" maxlength="80" value="'+escape(p.status)+'"></label>'+
     '<label class="wide">Interests (optional)<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
     '<label class="wide">Bio (optional)<textarea name="bio" rows="3" maxlength="300">'+escape(p.bio)+'</textarea></label>'+
@@ -532,6 +532,11 @@ main.addEventListener('submit',async event=>{
   }
   if(form.id==='profile-form') {
     const {photo,...fields}=values;
+    const roll = Number(fields.roll);
+    if (!Number.isInteger(roll) || roll < 1 || roll > 250) {
+      status('Enter a whole roll number from 1 to 250.');
+      return;
+    }
     let photoUrl=state.profile?.photo??'';
     if(photo.size) {
       if(photo.size>profilePhotoLimit||!/^image\/(jpeg|png|webp)$/.test(photo.type)){status('Choose a JPEG, PNG or WebP up to 5 MB.');return;}
