@@ -141,7 +141,11 @@ function classList(rows,now,date) {
 }
 function home(now) {
   const next = classRows(now.date).filter(([,end])=>end>now.time).slice(0,3);
-  return '<section class="hero"><div class="eyebrow">ASIMSR · MBBS 2026</div><h1>'+escape(state.profile?.name?'Hello, '+state.profile.name:'Your campus day')+'</h1><p>Ajay Sangaal Institute of Medical Science and Research</p><p>'+prettyDate(now.date)+' · India time</p></section>'+
+  return '<section class="hero"><div class="eyebrow">ASIMSR · MBBS 2026</div>'+
+    '<h1>Today at ASIMSR</h1><p class="hero-college">Ajay Sangaal Institute of Medical Science and Research</p>'+
+    '<p class="hero-date"><span class="hero-calendar" aria-hidden="true"></span><time datetime="'+now.date+'">'+prettyDate(now.date)+'</time></p>'+
+    '<div class="hero-links"><a class="button hero-primary" href="#classes">Timetable</a>'+
+    '<a class="button hero-secondary" href="#attendance">Attendance</a></div></section>'+
     '<div id="meal-feature">'+featured(now)+'</div><div class="grid">'+
     card('Today’s classes','<div id="today-classes">'+(next.length?classList(next,now,now.date):'<p class="meta">No more sessions listed today.</p>')+'</div><p>'+link('classes','View timetable')+'</p>')+
     card('Latest notices',shared(CAMPUS.notices.slice(0,3),'No notices published yet.')+'<p>'+link('notices','See notices')+'</p>')+
