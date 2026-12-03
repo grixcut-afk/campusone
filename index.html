@@ -12,11 +12,20 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="#home"><img src="icon.webp" alt=""><strong>Campus<span>One</span></strong></a><span class="batch">ASIMSR · MBBS 2026</span><button id="theme" type="button" class="quiet"></button></header>
+<header class="top"><a class="brand" href="#home"><img src="icon.webp" alt=""><strong>Campus<span>One</span></strong></a><span class="batch">ASIMSR · MBBS 2026</span><a href="feedback.html" id="feedback-link">Feedback</a><button id="theme" type="button" class="quiet"></button></header>
 <div class="shell">
 <nav aria-label="CampusOne sections" id="nav"></nav>
 <main id="main" tabindex="-1"></main>
 </div>
 <div id="status" role="status"></div>
+<script>
+const feedbackLink = document.getElementById('feedback-link');
+function updateFeedbackLink() {
+  feedbackLink.href = 'feedback.html?page=' + encodeURIComponent(location.hash.slice(1) || 'home');
+}
+updateFeedbackLink();
+window.addEventListener('hashchange', updateFeedbackLink);
+</script>
 </body>
 </html>
+
