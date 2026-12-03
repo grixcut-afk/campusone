@@ -462,7 +462,26 @@ function roles() {
   return head('Roles','') + '<div class="grid">'+
     campusRoles.map(role=>card(role,pill('Coming soon'))).join('')+'</div>';
 }
+function renderHeaderProfile() {
+  const avatar = document.querySelector('#header-profile');
+  const profile = state.profile;
+  const name = profile?.name?.trim() || '';
+  avatar.hidden = !name;
+  if (!name) {
+    avatar.replaceChildren();
+    return;
+  }
+  if (profile.photo) {
+    const photo = document.createElement('img');
+    photo.src = profile.photo;
+    photo.alt = '';
+    avatar.replaceChildren(photo);
+  } else {
+    avatar.textContent = Array.from(name)[0].toLocaleUpperCase();
+  }
+}
 function render() {
+  renderHeaderProfile();
   const now=clock();
   const route=page();
   nav.innerHTML=Object.entries(pages).map(([id,label])=>'<a href="#'+id+'"'+(route===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
