@@ -63,12 +63,18 @@ function safeUrl(value) {
   if (!value) return '';
   try { const url = new URL(value,location.href);return ['http:','https:'].includes(url.protocol)?escape(url.href):''; } catch {return '';}
 }
+function noticeDetails(item) {
+  const rows = [['Venue', item.venue], ['Start time', item.startTime]].filter(([,value])=>value);
+  if (!rows.length) return '';
+  return '<dl class="notice-details">'+rows.map(([label,value])=>
+    '<dt>'+label+'</dt><dd>'+escape(value)+'</dd>').join('')+'</dl>';
+}
 function shared(items,empty) {
   return entries(items.map(item=>{
     const url = safeUrl(item.url);
     return '<article class="entry"><h3>'+escape(item.title)+'</h3>'+
       (item.date||item.audience?'<p class="meta">'+escape([item.date,item.audience].filter(Boolean).join(' · '))+'</p>':'')+
-      (item.text?'<p>'+escape(item.text)+'</p>':'')+
+      (item.text?'<p>'+escape(item.text)+'</p>':'')+noticeDetails(item)+
       (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Open '+escape(item.title)+'</a>':'')+'</article>';
   }),empty);
 }
@@ -362,7 +368,7 @@ function noticePage() {
     '<article class="notice-feature"><img class="notice-feature-art" src="freshers-party-art.webp" width="384" height="384" alt="">'+
     '<div class="notice-feature-body"><div class="notice-feature-meta"><span class="pill">'+escape(freshers.audience)+'</span>'+
     '<time datetime="'+escape(freshers.date)+'">'+escape(prettyDate(freshers.date))+'</time></div>'+
-    '<h2>'+escape(freshers.title)+'</h2><p>'+escape(freshers.text)+'</p></div></article>' : '';
+    '<h2>'+escape(freshers.title)+'</h2><p>'+escape(freshers.text)+'</p>'+noticeDetails(freshers)+'</div></article>' : '';
   const announcements = otherNotices.length || !freshers ?
     card('Announcements',shared(otherNotices,'No notices published yet.')) : '';
   return head('Notices','Updates for the ASIMSR MBBS 2026 batch.')+featuredNotice+announcements;

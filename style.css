@@ -160,3 +160,15 @@ details.card>.form{margin-top:.75rem}
   .notice-feature { grid-template-columns: 1fr; }
   .notice-feature-art { height: clamp(9rem, 38vw, 12rem); }
 }
+
+.notice-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .45rem 1rem;
+  margin: 1rem 0 0;
+  padding: .8rem 1rem;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.notice-details dt { font-weight: 700; }
+.notice-details dd { margin: 0; overflow-wrap: anywhere; }
