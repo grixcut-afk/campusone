@@ -420,7 +420,10 @@ function render() {
   const route=page();
   nav.innerHTML=Object.entries(pages).map(([id,label])=>'<a href="#'+id+'"'+(route===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
   const screens={home,mess,classes,attendance:attendancePreview,notices:noticePage,academics:academicPage,study:studyPage,life,profile,
-    groups:()=>head('Groups','WhatsApp groups for MBBS 2026.')+card('Group directory',shared(CAMPUS.groups,'No groups listed yet.'))};
+    groups:()=>'<section class="attendance-preview"><div class="attendance-clock" aria-hidden="true">◷</div>'+
+      '<p class="eyebrow">Groups</p><h1>Coming soon</h1>'+
+      '<p>The WhatsApp group directory is under maintenance.</p>'+
+      '<a class="button" href="#home">Back to overview</a></section>'};
   main.innerHTML=screens[route](now);
   document.title=pages[route]+' · CampusOne';
   refreshDishVotes();
