@@ -96,6 +96,168 @@ const CAMPUS = {
     '2026-12-03': [['11:00','12:00','Biochemistry','MCQs on fat-soluble vitamins and ECM'], ['15:00','17:00','Biochemistry','Demonstration: analysis of normal constituents in urine']],
     '2026-12-04': [['15:00','17:00','Biochemistry','Mineral metabolism (BC 6.5)']],
   },
+  // Study book links: pdf is a full open PDF; use sample or publisher for restricted books.
+  studyBooks: {
+    "Anatomy": [
+      {
+        "title": "B.D. Chaurasia’s Human Anatomy, Volume 1",
+        "author": "CBS Publishers · Upper Limb and Thorax",
+        "abbr": "BDC",
+        "volume": "Vol. 1",
+        "kind": "catalogue",
+        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+      },
+      {
+        "title": "B.D. Chaurasia’s Human Anatomy, Volume 2",
+        "author": "CBS Publishers · Lower Limb, Abdomen and Pelvis",
+        "abbr": "BDC",
+        "volume": "Vol. 2",
+        "kind": "catalogue",
+        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+      },
+      {
+        "title": "B.D. Chaurasia’s Human Anatomy, Volume 3",
+        "author": "CBS Publishers · Head and Neck",
+        "abbr": "BDC",
+        "volume": "Vol. 3",
+        "kind": "catalogue",
+        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+      },
+      {
+        "title": "B.D. Chaurasia’s Human Anatomy, Volume 4",
+        "author": "CBS Publishers · Brain and Neuroanatomy",
+        "abbr": "BDC",
+        "volume": "Vol. 4",
+        "kind": "catalogue",
+        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+      },
+      {
+        "title": "Gray’s Anatomy for Students",
+        "author": "Richard L. Drake, A. Wayne Vogl & Adam W. M. Mitchell",
+        "abbr": "Gray",
+        "kind": "publisher",
+        "url": "https://evolve.elsevier.com/cs/product/9780323934237?role=student",
+        "cover": "https://covers.elsevier.com/200fw/9780323934237.jpg"
+      },
+      {
+        "title": "Cunningham’s Manual of Practical Anatomy",
+        "author": "Rachel Koshi · Oxford University Press",
+        "abbr": "CMPA",
+        "kind": "publisher",
+        "url": "https://india.oup.com/contentlisting/?listingType=Subject&subjectSeriesCode=medicine-anatomyphysiology"
+      },
+      {
+        "title": "Inderbir Singh’s Textbook of Human Histology",
+        "author": "Pushpalatha K. · Jaypee",
+        "abbr": "ISH",
+        "kind": "publisher",
+        "url": "https://www.jaypeedigital.com/book/9789372026733"
+      },
+      {
+        "title": "Anatomy and Physiology 2e",
+        "author": "OpenStax · Rice University",
+        "abbr": "A&P",
+        "kind": "pdf",
+        "url": "https://assets.openstax.org/oscms-prodcms/media/documents/Anatomy_and_Physiology_2e_-_WEB_c9nD9QL.pdf",
+        "source": "https://openstax.org/details/books/anatomy-and-physiology-2e"
+      },
+      {
+        "title": "Michigan Histology Laboratory Manual",
+        "author": "University of Michigan Medical School",
+        "abbr": "Hist.",
+        "kind": "download",
+        "url": "https://histology.medicine.umich.edu/"
+      }
+    ],
+    "Physiology": [
+      {
+        "title": "Guyton and Hall Textbook of Medical Physiology",
+        "author": "John E. Hall & Michael E. Hall",
+        "abbr": "G&H",
+        "kind": "publisher",
+        "url": "https://shop.elsevier.com/books/guyton-and-hall-textbook-of-medical-physiology/hall/978-0-443-11101-3",
+        "cover": "https://covers.elsevier.com/200fw/9780443111013.jpg"
+      },
+      {
+        "title": "Ganong’s Review of Medical Physiology",
+        "author": "Kim E. Barrett and colleagues · McGraw Hill",
+        "abbr": "GRP",
+        "kind": "publisher",
+        "url": "https://accessmedicine.mhmedical.com/book.aspx?bookid=3564"
+      },
+      {
+        "title": "Essentials of Medical Physiology",
+        "author": "K. Sembulingam & Prema Sembulingam · Jaypee",
+        "abbr": "EMP",
+        "kind": "sample",
+        "url": "https://asset.ejaypee.com/sample-chapters/9789366165714.pdf"
+      },
+      {
+        "title": "Anatomy and Physiology 2e",
+        "author": "OpenStax · Rice University",
+        "abbr": "A&P",
+        "kind": "pdf",
+        "url": "https://assets.openstax.org/oscms-prodcms/media/documents/Anatomy_and_Physiology_2e_-_WEB_c9nD9QL.pdf",
+        "source": "https://openstax.org/details/books/anatomy-and-physiology-2e"
+      }
+    ],
+    "Biochemistry": [
+      {
+        "title": "Textbook of Biochemistry for Medical Students",
+        "author": "D. M. Vasudevan and colleagues · Jaypee",
+        "abbr": "DMV",
+        "kind": "catalogue",
+        "url": "https://jaypeebrothers.s3.amazonaws.com/catalogue/pdf/2ab684bb-0af1-4f76-8402-e6e3faeff8ae_Biochemistry_Catalogue_2025-26.pdf"
+      },
+      {
+        "title": "Biochemistry",
+        "author": "U. Satyanarayana & U. Chakrapani · Elsevier",
+        "abbr": "US",
+        "kind": "publisher",
+        "url": "https://shop.elsevier.com/books/set-of-biochemistry-6th-edition-biochemistry-review-and-assessment-includes-mcqs-clinical-case-studies-viva-short-questions-1st-edition/satyanarayana/978-81-312-6941-1"
+      },
+      {
+        "title": "Harper’s Illustrated Biochemistry",
+        "author": "Peter J. Kennelly and colleagues · McGraw Hill",
+        "abbr": "HIB",
+        "kind": "publisher",
+        "url": "https://accessmedicine.mhmedical.com/book.aspx?bookid=3634"
+      },
+      {
+        "title": "Biochemistry Free For All",
+        "author": "Kevin Ahern, Indira Rajagopal & Taralyn Tan · Oregon State University",
+        "abbr": "BFA",
+        "kind": "pdf",
+        "url": "https://openlibrary-repo.ecampusontario.ca/jspui/bitstream/123456789/836/2/Biochemistry%20Free%20For%20All%201.3_compressed.pdf",
+        "source": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/836",
+        "cover": "https://openlibrary-repo.ecampusontario.ca/jspui/bitstream/123456789/836/1/Biochemistry-Free-For-All-cover-2-350x525.jpg"
+      }
+    ],
+    "Community Medicine": [
+      {
+        "title": "Park’s Textbook of Preventive and Social Medicine",
+        "author": "K. Park · Banarsidas Bhanot",
+        "abbr": "PSM",
+        "kind": "record",
+        "url": "https://libopac.nimhans.ac.in/bib/129839"
+      },
+      {
+        "title": "Principles of Epidemiology in Public Health Practice",
+        "author": "Centers for Disease Control and Prevention",
+        "abbr": "CDC",
+        "kind": "pdf",
+        "url": "https://stacks.cdc.gov/view/cdc/13178/cdc_13178_DS1.pdf",
+        "source": "https://stacks.cdc.gov/view/cdc/13178"
+      },
+      {
+        "title": "Basic Epidemiology",
+        "author": "Ruth Bonita, Robert Beaglehole & Tord Kjellström · WHO",
+        "abbr": "WHO",
+        "kind": "publisher",
+        "url": "https://www.who.int/publications/b/31231"
+      }
+    ]
+  },
   // Content entries: {title, text, audience, date, url}. Only title is required.
   notices: [],
   resources: [],

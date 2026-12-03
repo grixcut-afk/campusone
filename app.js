@@ -1,7 +1,7 @@
 'use strict';
 const subjects = ['Anatomy','Physiology','Biochemistry','Community Medicine'];
 const targets = {Lecture:75, Practical:80};
-const pages = {home:'Overview',mess:'Mess menu',classes:'Timetable',attendance:'Attendance',notices:'Notices',academics:'Academics',life:'Student life',groups:'Groups',profile:'My profile'};
+const pages = {home:'Overview',mess:'Mess menu',classes:'Timetable',attendance:'Attendance',notices:'Notices',academics:'Academics',study:'Study material',life:'Student life',groups:'Groups',profile:'My profile'};
 const key = 'campusone.asimsr.2026.v1';
 const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
@@ -230,11 +230,36 @@ function life() {
     card('Lost and found',shared(CAMPUS.lostFound,'No items listed.'))+
     card('Campus directory',shared(CAMPUS.directory,'No contacts listed yet.'))+'</div>';
 }
+const studyLinkLabels={pdf:'Open full PDF',download:'Get free manual',sample:'Open sample PDF',catalogue:'View publisher catalogue',publisher:'View publisher',record:'View library record'};
+function studyBook(book) {
+  const cover=safeUrl(book.cover);
+  const url=safeUrl(book.url);
+  const source=safeUrl(book.source);
+  const coverIcon='<span class="study-cover" aria-hidden="true"><span>'+escape(book.abbr)+'</span>'+
+    (book.volume?'<small>'+escape(book.volume)+'</small>':'')+
+    (cover?'<img src="'+cover+'" width="48" height="64" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</span>';
+  return '<li class="study-book">'+coverIcon+'<div class="study-book-info">'+
+    '<h3>'+escape(book.title)+'</h3><p class="meta">'+escape(book.author)+'</p><div class="study-links">'+
+    (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="'+escape(studyLinkLabels[book.kind]+' · '+book.title)+'">'+escape(studyLinkLabels[book.kind])+'</a>':'')+
+    (source?'<a href="'+source+'" target="_blank" rel="noopener noreferrer" aria-label="'+escape('Download page · '+book.title)+'">Download page</a>':'')+
+    '</div></div></li>';
+}
+function studyPage() {
+  return head('Study material','First-year MBBS textbooks and free study resources. Full PDFs, samples, and publisher listings are labeled below.')+
+    '<div class="study-shelf">'+subjects.map((subject,index)=>{
+      const books=CAMPUS.studyBooks?.[subject]??[];
+      return '<section class="card study-subject study-subject-'+index+'"><h2>'+escape(subject)+'</h2>'+
+        '<ul class="study-books" role="list">'+books.map(studyBook).join('')+'</ul></section>';
+    }).join('')+'</div>';
+}
+main.addEventListener('error',event=>{
+  if(event.target.matches('.study-cover img'))event.target.hidden=true;
+},true);
 function render() {
   const now=clock();
   const route=page();
   nav.innerHTML=Object.entries(pages).map(([id,label])=>'<a href="#'+id+'"'+(route===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
-  const screens={home,mess,classes,attendance,notices:noticePage,academics:academicPage,life,profile,
+  const screens={home,mess,classes,attendance,notices:noticePage,academics:academicPage,study:studyPage,life,profile,
     groups:()=>head('Groups','WhatsApp groups for MBBS 2026.')+card('Group directory',shared(CAMPUS.groups,'No groups listed yet.'))};
   main.innerHTML=screens[route](now);
   document.title=pages[route]+' · CampusOne';
