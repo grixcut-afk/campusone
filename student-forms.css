@@ -31,3 +31,16 @@
   font-size: 1.4rem;
 }
 .form-toast button:hover { outline: 1px solid var(--accent); }
+
+.form-toast[data-type="success"] {
+  background: #14251a;
+  color: #6cff75;
+  border-color: #6cff75;
+}
+.form-toast[data-type="success"] [role="status"] { font-weight: 700; }
+.form-toast[data-type="success"] button {
+  background: #263d2c;
+  color: #6cff75;
+}
+.form-toast[data-type="success"] button:hover,
+.form-toast[data-type="success"] button:focus-visible { outline: 2px solid #6cff75; }
