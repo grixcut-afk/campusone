@@ -28,3 +28,18 @@
 .day-menu .meal-entry:last-child{padding-bottom:0}
 .meal-entry h3{margin:0}
 .meal-entry .dish-list{margin-bottom:0}
+
+/* Interaction feedback */
+@media(prefers-reduced-motion:no-preference){
+  button,.button,nav a{transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 150ms ease}
+  button:active:not(:disabled),.button:active,nav a:active{transform:translateY(1px) scale(.98)}
+  #status:not(:empty){animation:status-in 170ms ease-out}
+}
+@media(hover:hover){
+  button:hover:not(:disabled),.button:hover{box-shadow:0 3px 10px #26174c29}
+  nav a:not([aria-current]):hover{background:var(--soft);color:var(--accent)}
+}
+@keyframes status-in{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
