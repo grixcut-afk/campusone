@@ -350,8 +350,8 @@ window.addEventListener('hashchange',()=>{
   window.scrollTo(0,0);
   if(!reducedMotion.matches&&typeof main.animate==='function'){
     pageTransition=main.animate(
-      [{opacity:.7,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
-      {duration:200,easing:'cubic-bezier(.2,.7,.3,1)'}
+      [{opacity:.5,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],
+      {duration:340,easing:'cubic-bezier(.25,.55,.4,1)'}
     );
   }
 });
