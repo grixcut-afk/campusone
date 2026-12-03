@@ -261,7 +261,7 @@ function classList(rows,now,date) {
 function home(now) {
   const next = classRows(now.date).filter(([,end])=>end>now.time).slice(0,3);
   return '<section class="hero"><div class="eyebrow">ASIMSR · MBBS 2026</div>'+
-    '<h1>Today at ASIMSR</h1><p class="hero-college">Ajay Sangaal Institute of Medical Science and Research</p>'+
+    '<h1>'+(state.profile?.name?'Welcome back, '+escape(state.profile.name):'Today at ASIMSR')+'</h1><p class="hero-college">Ajay Sangaal Institute of Medical Science and Research</p>'+
     '<p class="hero-date"><span class="hero-calendar" aria-hidden="true"></span><time datetime="'+now.date+'">'+prettyDate(now.date)+'</time></p>'+
     '<div class="hero-links"><a class="button hero-primary" href="#classes">Timetable</a>'+
     '<a class="button hero-secondary" href="#attendance">Attendance · Coming soon</a></div></section>'+
@@ -351,18 +351,29 @@ function attendance(now) {
     '<div class="grid section">'+cards+'</div>'+card('Session history',entries(history,'Your saved sessions will appear here.'));
 }
 function profile() {
-  const p=state.profile??{};
-  const avatar=p.photo?'<img class="avatar" alt="Profile photo" src="'+escape(p.photo)+'">':'';
-  return head('My profile','Optional. Your details and attendance are stored on this device.')+card('Student details',
-    avatar+'<form id="profile-form" class="form"><label>Name<input name="name" maxlength="80" value="'+escape(p.name)+'" required></label>'+
+  const p = state.profile ?? {};
+  const initials = (p.name || '').trim().split(/\s+/).slice(0,2).map(word=>word.charAt(0)).join('').toUpperCase();
+  const avatar = p.photo ? '<img src="'+escape(p.photo)+'" alt="Profile photo">' :
+    p.name ? escape(initials) : '<img src="icon.webp" alt="">';
+  const identity = '<section class="student-identity"><div class="student-avatar">'+avatar+'</div><div>'+
+    '<p class="eyebrow">ASIMSR · MBBS 2026</p><h1>'+escape(p.name || 'My student profile')+'</h1>'+
+    (p.name ? '<p>Roll '+escape(p.roll)+' · Practical group '+escape(p.group)+'</p>' :
+    '<p>Add your name and roll number to personalise CampusOne on this browser.</p>')+'</div></section>';
+  const fields = '<form id="profile-form" class="form"><label>Name<input name="name" maxlength="80" value="'+escape(p.name)+'" required></label>'+
     '<label>Roll number<input name="roll" type="number" min="1" max="250" value="'+escape(p.roll)+'" required></label>'+
     '<label>Section<input name="section" maxlength="30" value="'+escape(p.section)+'"></label><label>Hostel<input name="hostel" maxlength="60" value="'+escape(p.hostel)+'"></label>'+
     '<label>Practical group<select name="group">'+options(['From roll number','A','B','C'],p.groupChoice)+'</select></label>'+
     '<label>Photo (JPEG, PNG or WebP, up to 1 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
     '<label>Status<input name="status" maxlength="80" value="'+escape(p.status)+'"></label><label>Interests<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
     '<label>Clubs<input name="clubs" maxlength="100" value="'+escape(p.clubs)+'"></label>'+
-    '<div class="actions wide"><button>Save profile</button>'+(p.group?pill('Current group '+p.group):'')+'</div></form>')+
-    '<div class="section">'+card('Backup','<p>Keep a copy of your profile and attendance when changing browsers or devices.</p><div class="actions"><button id="export">Download backup</button><label>Restore backup<input type="file" id="import" accept=".json,application/json"></label></div>')+'</div>';
+    '<div class="actions wide"><button>Save profile</button>'+(p.group?pill('Current group '+p.group):'')+'</div></form>';
+  const extras = [p.section && ['Section',p.section],p.hostel && ['Hostel',p.hostel],p.status && ['Status',p.status],p.interests && ['Interests',p.interests],p.clubs && ['Clubs',p.clubs]].filter(Boolean);
+  const details = extras.length ? '<dl class="notice-details">'+extras.map(([label,value])=>'<dt>'+label+'</dt><dd>'+escape(value)+'</dd>').join('')+'</dl>' : '';
+  const editor = p.name ? '<details class="card profile-editor"><summary>Edit profile</summary>'+fields+'</details>' :
+    card('Create your profile',fields);
+  const share = p.name ? card('Share with the founder','<p>Send your name, roll number, batch and practical group to the CampusOne founder by email. Sharing is optional.</p><button id="share-profile">Send profile summary</button>') : '';
+  return '<div class="profile-layout">'+identity+details+editor+share+
+    '<div class="section">'+card('Backup','<p>Keep a copy of your profile and attendance when changing browsers or devices.</p><div class="actions"><button id="export">Download backup</button><label>Restore backup<input type="file" id="import" accept=".json,application/json"></label></div>')+'</div></div>';
 }
 function noticePage() {
   const freshers = CAMPUS.notices.find(item => item.id === 'freshers-party-2026');
@@ -481,6 +492,10 @@ main.addEventListener('submit',async event=>{
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
+  if(button.id==='share-profile' && state.profile) {
+    void sendProfileSummary(button, state.profile);
+    return;
+  }
   if(button.matches('[data-vote]')){void changeDishVote(button);return;}
   const {edit,remove,poll,option}=button.dataset;
   if(edit) {
@@ -623,3 +638,24 @@ function showFreshersNotice() {
   startTimer();
 }
 showFreshersNotice();
+
+async function sendProfileSummary(button, profile) {
+  if (button.disabled) return;
+  button.disabled = true;
+  button.textContent = 'Sending…';
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json'},
+      body: JSON.stringify({access_key:'100c5946-0b64-483f-805a-2e089aee4c2a', subject:'[CampusOne] Student profile',
+        message:'Student-shared profile summary', student_name:profile.name, roll_number:profile.roll,
+        batch:'MBBS 2026', practical_group:profile.group})
+    });
+    if (!response.ok || !(await response.json()).success) throw Error();
+    button.textContent = 'Summary submitted';
+    status('Profile summary submitted.');
+  } catch {
+    button.disabled = false;
+    button.textContent = 'Send profile summary';
+    status('Could not send your summary. Please try again.');
+  }
+}
