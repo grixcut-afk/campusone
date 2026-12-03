@@ -73,9 +73,46 @@ function shared(items,empty) {
       (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Open '+escape(item.title)+'</a>':'')+'</article>';
   }),empty);
 }
+// Thumbnails are grouped into three image sheets, in row order.
+const foodImages = new Map();
+[
+  [
+    "Vegetable vermicelli", "Stuffed aloo pyaz paratha", "Pav bhaji", "Vegetable oats", "Gobhi mooli mix paratha",
+    "Stuffed besan cheela with chutney", "Coleslaw toast", "Fruit", "Milk and cornflakes", ["Tea","Hot tea"],
+    "Bread, butter and jam", "Green salad", "Sauce", "Fried shimla aloo", "Amritsari rajma",
+    ["Steamed rice","Rice"], "Tawa roti", "Cucumber raita", "Tangy sitaphal", "Pindi chole",
+    "Peas pulao", "Tawa paneer", "Malka dal fry", "Aloo mixture", "Punjabi kadhi pakoda"
+  ],
+  [
+    "Boondi raita", "Kadhai chaap gravy", "Masoor dal tadka", "Achari karela mixture", "Punjabi dal makhani",
+    "Jeera chaach", "Aloo bhaji", "Khasta poori", "Pulao", "Chutney",
+    "Chinese idli fry", "Bhelpuri", "Mexican pasta", "Dahi bhalla", "Veg burger",
+    "Boiled chana chaat", "Puchka", "Besan gatta curry", "Dhaba dal fry", "Aloo jeera",
+    "Chana dal fry", "Jeera rice", "Rice kheer", "Matar baingan bharta", "Lobia dal tadka"
+  ],
+  [
+    "Patta gobhi matar", "Jaipuri dal fry", "Jalebi", "Sarson saag", "Green moong dal fry",
+    "Chilli paneer", "Veg fried rice", "Schezwan noodles", "Choco muffins", "Soyabean aloo",
+    "Moong dal fry"
+  ],
+].forEach((dishes,sheet)=>{
+  const size=sheet===2?4:5;
+  dishes.forEach((labels,index)=>{
+    const x=(index%size)*100/(size-1);
+    const y=Math.floor(index/size)*100/(size-1);
+    const image='food-thumb sheet-'+(sheet+1);
+    for(const label of [labels].flat())foodImages.set(label.toLowerCase(),{image,x,y});
+  });
+});
+const defaultFoodImage={image:'food-thumb sheet-3',x:100,y:100};
 function mealDishes(date,name) {
-  const dishes = CAMPUS.menus[date]?.[name];
-  return dishes?.length?dishes.join(' · '):'Dishes to be announced';
+  const dishes=CAMPUS.menus[date]?.[name];
+  if(!dishes?.length)return '<p class="meta">Dishes to be announced</p>';
+  return '<ul class="dish-list" role="list">'+dishes.map(dish=>{
+    const label=dish.replace(/ \(1 (?:plate|serving)\)$/i,'').toLowerCase();
+    const {image,x,y}=foodImages.get(label)??defaultFoodImage;
+    return '<li><span class="'+image+'" aria-hidden="true" style="background-position:'+x+'% '+y+'%"></span><span>'+escape(dish)+'</span></li>';
+  }).join('')+'</ul>';
 }
 function mealFor(now) {
   const current = CAMPUS.mealTimes.find(([,start,end])=>now.time>=start&&now.time<end);
@@ -85,7 +122,7 @@ function mealFor(now) {
 }
 function featured(now) {
   const {meal:[name,start,end],date,live} = mealFor(now);
-  return '<section class="card featured"><div class="row"><div><div class="'+(live?'live':'meta')+'">'+(live?'Serving now':'Next meal')+'</div><h2>'+name+'</h2></div>'+pill((date!==now.date?'Tomorrow · ':'')+range(start,end))+'</div><p>'+escape(mealDishes(date,name))+'</p>'+link('mess','Full mess menu')+'</section>';
+  return '<section class="card featured"><div class="row"><div><div class="'+(live?'live':'meta')+'">'+(live?'Serving now':'Next meal')+'</div><h2>'+name+'</h2></div>'+pill((date!==now.date?'Tomorrow · ':'')+range(start,end))+'</div>'+mealDishes(date,name)+(page()==='mess'?'':link('mess','Full mess menu'))+'</section>';
 }
 function classRows(date) {
   if(date<CAMPUS.effectiveFrom)return [];
@@ -114,9 +151,9 @@ function home(now) {
 function dateField(id,date) {return '<label>Choose date <input id="'+id+'" type="date" required value="'+escape(date)+'"></label>';}
 function mess(now) {
   const date=selectedMenu||now.date;
-  return head('Mess menu','Serving times follow India Standard Time.')+'<div id="meal-feature">'+featured(now)+'</div>'+
-    '<section class="card"><div class="row"><h2>'+prettyDate(date)+'</h2>'+dateField('menu-date',date)+'</div>'+
-    CAMPUS.mealTimes.map(([name,start,end])=>'<article class="entry"><div class="row"><strong>'+name+'</strong>'+pill(range(start,end))+'</div><div class="meta">'+escape(mealDishes(date,name))+'</div></article>').join('')+'</section>';
+  return head('Mess menu','Serving times are in India Standard Time. Food images are AI-generated illustrations.')+'<div id="meal-feature">'+featured(now)+'</div>'+
+    '<section class="card day-menu"><div class="row"><h2>'+prettyDate(date)+'</h2>'+dateField('menu-date',date)+'</div>'+
+    CAMPUS.mealTimes.map(([name,start,end])=>'<article class="entry meal-entry"><div class="row"><h3>'+name+'</h3>'+pill(range(start,end))+'</div>'+mealDishes(date,name)+'</article>').join('')+'</section>';
 }
 function classes(now) {
   const date=selectedClass||now.date;
