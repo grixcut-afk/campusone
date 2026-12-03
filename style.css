@@ -44,37 +44,6 @@
   to{opacity:1;transform:translateY(0)}
 }
 
-/* One-time homepage reveal */
-@media(prefers-reduced-motion:no-preference){
-  .home-intro{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none;background:#1b1248;animation:home-reveal 1.15s cubic-bezier(.35,.25,.35,1) both}
-  .home-intro::before,.home-intro::after{content:'';position:absolute;inset:-25%;background-repeat:no-repeat;filter:blur(18px)}
-  .home-intro::before{
-    background-image:
-      radial-gradient(ellipse at 30% 48%,#a78cf3 0%,#6b50c1a8 21%,transparent 45%),
-      radial-gradient(ellipse at 70% 70%,#7964d3 0%,#5341a18e 23%,transparent 47%),
-      radial-gradient(ellipse at 47% 22%,#6f58c2 0%,transparent 43%);
-    animation:home-smoke-rise 1.15s ease-out both
-  }
-  .home-intro::after{
-    background-image:
-      radial-gradient(ellipse at 43% 69%,#c8adf699 0%,transparent 34%),
-      radial-gradient(ellipse at 75% 35%,#ab96eea0 0%,transparent 37%),
-      radial-gradient(ellipse at 18% 30%,#7d66d0a0 0%,transparent 31%);
-    animation:home-smoke-drift 1.15s ease-out both
-  }
-}
-@keyframes home-reveal{
-  0%{opacity:.97}
-  25%{opacity:.85}
-  68%{opacity:.35}
-  100%{opacity:0}
-}
-@keyframes home-smoke-rise{
-  from{transform:translate3d(-7%,12%,0) scale(.93) rotate(-7deg);opacity:.9}
-  to{transform:translate3d(13%,-17%,0) scale(1.23) rotate(8deg);opacity:.26}
-}
-@keyframes home-smoke-drift{
-  from{transform:translate3d(10%,7%,0) scale(.94);opacity:.4}
-  40%{opacity:.85}
-  to{transform:translate3d(-16%,-17%,0) scale(1.25) rotate(-11deg);opacity:0}
-}
+/* Homepage smoke overlay */
+.home-intro{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.home-intro{display:none}}

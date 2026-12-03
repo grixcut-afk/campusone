@@ -339,19 +339,15 @@ function refreshTime() {
 }
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let pageTransition;
-let homeIntro;
-function clearHomeIntro(){
-  homeIntro?.remove();
-  homeIntro=undefined;
-}
+let stopHomeIntro;
 reducedMotion.addEventListener('change',()=>{
   if(!reducedMotion.matches)return;
   pageTransition?.cancel();
-  clearHomeIntro();
+  stopHomeIntro?.();
 });
 window.addEventListener('hashchange',()=>{
   editing='';
-  clearHomeIntro();
+  stopHomeIntro?.();
   pageTransition?.cancel();
   render();
   main.focus({preventScroll:true});
@@ -368,9 +364,5 @@ setInterval(refreshTime,1000);
 renderTheme();
 render();
 if(page()==='home'&&!reducedMotion.matches){
-  homeIntro=document.createElement('div');
-  homeIntro.className='home-intro';
-  homeIntro.setAttribute('aria-hidden','true');
-  homeIntro.addEventListener('animationend',clearHomeIntro,{once:true});
-  document.body.append(homeIntro);
+  stopHomeIntro=playHomeSmoke(()=>{stopHomeIntro=undefined;});
 }
