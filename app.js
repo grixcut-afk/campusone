@@ -46,8 +46,9 @@ function groupFor(roll) {
 function renderTheme() {
   document.documentElement.dataset.theme = state.theme;
   const nextTheme = state.theme === 'dark' ? 'Light' : 'Dark';
-  theme.textContent = nextTheme === 'Dark' ? 'Dark mode 🌙' : 'Light mode ☀️';
-  theme.setAttribute('aria-label', nextTheme + ' mode');
+  theme.textContent = nextTheme === 'Dark' ? '🌙' : '☀️';
+  theme.title = 'Switch to ' + nextTheme.toLowerCase() + ' mode';
+  theme.setAttribute('aria-label', theme.title);
 }
 theme.onclick = () => {if(save({theme:state.theme==='dark'?'light':'dark'}))renderTheme();};
 function page() {
@@ -603,7 +604,10 @@ function showFreshersNotice() {
   let timer;
   function dismiss() {
     clearTimeout(timer);
-    popup.remove();
+    if (popup.classList.contains('is-closing')) return;
+    if (reducedMotion.matches) { popup.remove(); return; }
+    popup.classList.add('is-closing');
+    setTimeout(() => popup.remove(), 300);
   }
   function startTimer() {
     clearTimeout(timer);

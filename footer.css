@@ -60,3 +60,15 @@
   .back-home { transition: none; }
   .back-home:active { transform: none; }
 }
+
+@keyframes campus-popup-close {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(12px); }
+}
+.freshers-popup.is-closing, .form-toast.is-closing {
+  pointer-events: none;
+  animation: campus-popup-close 300ms ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .freshers-popup.is-closing, .form-toast.is-closing { animation: none; }
+}

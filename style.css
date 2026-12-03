@@ -174,4 +174,12 @@ details.card>.form{margin-top:.75rem}
 .notice-details dt { font-weight: 700; }
 .notice-details dd { margin: 0; overflow-wrap: anywhere; }
 
-.top #theme { padding-inline: .45rem; }
+.top #theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}

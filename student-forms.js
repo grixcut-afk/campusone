@@ -7,12 +7,24 @@ const issues = document.querySelector('#issues');
 const toast = document.querySelector('.form-toast');
 const status = toast.querySelector('[role=status]');
 let toastTimer;
+let closeTimer;
 function hideToast() {
   clearTimeout(toastTimer);
-  toast.hidden = true;
+  if (toast.hidden || toast.classList.contains('is-closing')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    toast.hidden = true;
+    return;
+  }
+  toast.classList.add('is-closing');
+  closeTimer = setTimeout(() => {
+    toast.hidden = true;
+    toast.classList.remove('is-closing');
+  }, 300);
 }
 function showToast(message, type) {
   clearTimeout(toastTimer);
+  clearTimeout(closeTimer);
+  toast.classList.remove('is-closing');
   toast.hidden = false;
   toast.dataset.type = type;
   status.textContent = message;
