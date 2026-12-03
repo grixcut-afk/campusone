@@ -157,9 +157,9 @@ function dishVoteControls(date,meal,dish) {
   const key=dishKey(dish);
   const ready=!!voteDay(date).items;
   const data=dishVotes(date,meal,key);
-  const buttons=[[1,'⬆','Upvote',data.up],[-1,'⬇','Downvote',data.down]].map(([value,arrow,label,total])=>
+  const buttons=[[1,'Upvote',data.up],[-1,'Downvote',data.down]].map(([value,label,total])=>
     '<button type="button" class="secondary dish-vote" data-vote="'+value+'" aria-pressed="'+(data.mine===value)+'" aria-label="'+escape(label+' '+dish)+'"'+
-    (!ready||!voterToken?' disabled':'')+'><span aria-hidden="true">'+arrow+'</span> <span class="dish-vote-count">'+(ready?total:'–')+'</span></button>').join('');
+    (!ready||!voterToken?' disabled':'')+'><span class="dish-vote-icon" aria-hidden="true"></span><span class="dish-vote-count">'+(ready?total:'–')+'</span></button>').join('');
   return '<span class="dish-votes" role="group" aria-label="'+escape('Votes for '+dish)+'" data-vote-date="'+date+'" data-vote-meal="'+meal+'" data-vote-dish="'+escape(key)+'">'+buttons+'</span>';
 }
 function paintDishVotes(date) {
