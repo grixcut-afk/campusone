@@ -1,7 +1,7 @@
 'use strict';
 const subjects = ['Anatomy','Physiology','Biochemistry','Community Medicine'];
 const targets = {Lecture:75, Practical:80};
-const pages = {home:'Overview',mess:'Mess menu',classes:'Timetable',attendance:'Attendance',notices:'Notices',academics:'Academics',study:'Study material',life:'Student life',groups:'Groups',profile:'My profile'};
+const pages = {home:'Overview',mess:'Mess menu',classes:'Timetable',attendance:'Attendance',notices:'Notices',academics:'Academics',study:'Study material',life:'Student life',groups:'Groups',roles:'Roles',profile:'My profile'};
 const key = 'campusone.asimsr.2026.v1';
 const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
@@ -450,11 +450,23 @@ function studyPage() {
 main.addEventListener('error',event=>{
   if(event.target.matches('.study-cover img'))event.target.hidden=true;
 },true);
+function roles() {
+  const campusRoles = [
+    'Class Representative (CR)',
+    'Hostel Warden',
+    'Administration',
+    'Batch Leader',
+    'Heads of Department (HODs)',
+    'Faculty Mentor'
+  ];
+  return head('Roles','') + '<div class="grid">'+
+    campusRoles.map(role=>card(role,pill('Coming soon'))).join('')+'</div>';
+}
 function render() {
   const now=clock();
   const route=page();
   nav.innerHTML=Object.entries(pages).map(([id,label])=>'<a href="#'+id+'"'+(route===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
-  const screens={home,mess,classes,attendance:attendancePreview,notices:noticePage,academics:academicPage,study:studyPage,life,profile,
+  const screens={home,mess,classes,attendance:attendancePreview,notices:noticePage,academics:academicPage,study:studyPage,life,roles,profile,
     groups:()=>'<section class="attendance-preview"><div class="attendance-clock" aria-hidden="true">◷</div>'+
       '<p class="eyebrow">Groups</p><h1>Coming soon</h1>'+
       '<p>The WhatsApp group directory is under maintenance.</p>'+
