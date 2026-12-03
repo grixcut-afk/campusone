@@ -45,7 +45,9 @@ function groupFor(roll) {
 }
 function renderTheme() {
   document.documentElement.dataset.theme = state.theme;
-  theme.textContent = state.theme==='dark'?'Light mode':'Dark mode';
+  const nextTheme = state.theme === 'dark' ? 'Light' : 'Dark';
+  theme.textContent = nextTheme;
+  theme.setAttribute('aria-label', nextTheme + ' mode');
 }
 theme.onclick = () => {if(save({theme:state.theme==='dark'?'light':'dark'}))renderTheme();};
 function page() {
