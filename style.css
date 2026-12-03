@@ -63,3 +63,10 @@
 
 .study-cover:has(img:not([hidden])){border-left:0;background:var(--panel)}
 .study-cover img{object-fit:contain;background:var(--panel)}
+
+.meal-header-controls,.meal-feedback{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.meal-header-controls{gap:.55rem}
+.meal-feedback .meal-reaction,.meal-feedback .meal-rating{min-width:34px;min-height:34px;border:1px solid var(--line);border-radius:9px;font-size:.875rem}
+.meal-feedback .meal-reaction{padding:.1rem .3rem;background:var(--panel);color:var(--ink)}
+.meal-feedback .meal-reaction[aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.meal-feedback .meal-rating{width:auto;padding:.1rem .25rem;color:var(--ink)}
