@@ -5,7 +5,50 @@ const CAMPUS = {
     ['Snacks','17:00','18:00'], ['Dinner','19:30','20:15'],
   ],
   // Add dated menus, for example '2026-12-07': {Breakfast: ['Poha', 'Tea']}.
-  menus: {},
+  menus: {
+    '2026-11-30': {
+      Breakfast: ["Vegetable vermicelli","Sauce","Tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Fried shimla aloo","Amritsari rajma","Steamed rice","Tawa roti"],
+      Snacks: ["Chinese idli fry (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Besan gatta curry","Dhaba dal fry","Rice","Tawa roti"],
+    },
+    '2026-12-01': {
+      Breakfast: ["Stuffed aloo pyaz paratha","Fruit","Tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Cucumber raita","Tangy sitaphal","Pindi chole","Peas pulao","Tawa roti"],
+      Snacks: ["Bhelpuri (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Aloo jeera","Chana dal fry","Jeera rice","Tawa roti","Rice kheer (1 serving)"],
+    },
+    '2026-12-02': {
+      Breakfast: ["Pav bhaji","Milk and cornflakes","Tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Tawa paneer","Malka dal fry","Rice","Tawa roti"],
+      Snacks: ["Mexican pasta (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Matar baingan bharta","Lobia dal tadka","Rice","Tawa roti"],
+    },
+    '2026-12-03': {
+      Breakfast: ["Vegetable oats","Sauce","Tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Aloo mixture","Punjabi kadhi pakoda","Rice","Tawa roti"],
+      Snacks: ["Dahi bhalla (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Patta gobhi matar","Jaipuri dal fry","Rice","Tawa roti","Jalebi (1 serving)"],
+    },
+    '2026-12-04': {
+      Breakfast: ["Gobhi mooli mix paratha","Fruit","Tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Boondi raita","Kadhai chaap gravy","Masoor dal tadka","Rice","Tawa roti"],
+      Snacks: ["Veg burger (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Sarson saag","Green moong dal fry","Steamed rice","Tawa roti"],
+    },
+    '2026-12-05': {
+      Breakfast: ["Stuffed besan cheela with chutney","Milk and cornflakes","Tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Achari karela mixture","Punjabi dal makhani","Steamed rice","Tawa roti"],
+      Snacks: ["Boiled chana chaat (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Chilli paneer","Veg fried rice","Schezwan noodles","Choco muffins (1 serving)"],
+    },
+    '2026-12-06': {
+      Breakfast: ["Coleslaw toast","Sauce","Tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Jeera chaach","Aloo bhaji","Khasta poori","Pulao","Chutney"],
+      Snacks: ["Puchka (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Soyabean aloo","Moong dal fry","Rice","Tawa roti"],
+    },
+  },
   effectiveFrom: '2026-10-19',
   // Rows: start, end, subject, format, optional audience, optional detail.
   timetable: {
