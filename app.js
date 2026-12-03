@@ -352,27 +352,31 @@ function attendance(now) {
 }
 function profile() {
   const p = state.profile ?? {};
-  const initials = (p.name || '').trim().split(/\s+/).slice(0,2).map(word=>word.charAt(0)).join('').toUpperCase();
   const avatar = p.photo ? '<img src="'+escape(p.photo)+'" alt="Profile photo">' :
-    p.name ? escape(initials) : '<img src="icon.webp" alt="">';
-  const identity = '<section class="student-identity"><div class="student-avatar">'+avatar+'</div><div>'+
-    '<p class="eyebrow">ASIMSR · MBBS 2026</p><h1>'+escape(p.name || 'My student profile')+'</h1>'+
-    (p.name ? '<p>Roll '+escape(p.roll)+' · Practical group '+escape(p.group)+'</p>' :
-    '<p>Add your name and roll number to personalise CampusOne on this browser.</p>')+'</div></section>';
-  const fields = '<form id="profile-form" class="form"><label>Name<input name="name" maxlength="80" value="'+escape(p.name)+'" required></label>'+
+    '<span class="profile-photo-placeholder" aria-hidden="true"></span>';
+  const savedPhoto = p.name ? '<div class="profile-photo-preview">'+avatar+'</div>' : '';
+  const identity = '<section class="student-identity">'+savedPhoto+'<div><p class="eyebrow">ASIMSR · MBBS 2026</p>'+
+    '<h1>'+escape(p.name || 'My student profile')+'</h1>'+
+    (p.name ? '<p>Roll '+escape(p.roll)+'</p>' :
+    '<p>Create an optional profile that CampusOne remembers in this browser.</p>')+'</div></section>';
+  const fields = '<form id="profile-form" class="form">'+
+    '<div class="wide profile-photo-field"><label class="profile-photo-picker">'+
+    '<span id="profile-photo-preview" class="profile-photo-preview">'+avatar+'</span>'+
+    '<span class="profile-photo-add" aria-hidden="true">+</span>'+
+    '<input id="profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload profile photo" aria-describedby="profile-photo-hint"></label>'+
+    '<p class="meta" id="profile-photo-hint">Profile photo · Optional<br>JPEG, PNG or WebP up to 1 MB</p></div>'+
+    '<label>Name<input name="name" maxlength="80" value="'+escape(p.name)+'" required></label>'+
     '<label>Roll number<input name="roll" type="number" min="1" max="250" value="'+escape(p.roll)+'" required></label>'+
-    '<label>Section<input name="section" maxlength="30" value="'+escape(p.section)+'"></label><label>Hostel<input name="hostel" maxlength="60" value="'+escape(p.hostel)+'"></label>'+
-    '<label>Practical group<select name="group">'+options(['From roll number','A','B','C'],p.groupChoice)+'</select></label>'+
-    '<label>Photo (JPEG, PNG or WebP, up to 1 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
-    '<label>Status<input name="status" maxlength="80" value="'+escape(p.status)+'"></label><label>Interests<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
-    '<label>Clubs<input name="clubs" maxlength="100" value="'+escape(p.clubs)+'"></label>'+
-    '<div class="actions wide"><button>Save profile</button>'+(p.group?pill('Current group '+p.group):'')+'</div></form>';
-  const extras = [p.section && ['Section',p.section],p.hostel && ['Hostel',p.hostel],p.status && ['Status',p.status],p.interests && ['Interests',p.interests],p.clubs && ['Clubs',p.clubs]].filter(Boolean);
+    '<label>Gender (optional)<input name="gender" maxlength="40" value="'+escape(p.gender)+'"></label>'+
+    '<label>Status (optional)<input name="status" maxlength="80" value="'+escape(p.status)+'"></label>'+
+    '<label class="wide">Interests (optional)<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
+    '<label class="wide">Bio (optional)<textarea name="bio" rows="3" maxlength="300">'+escape(p.bio)+'</textarea></label>'+
+    '<div class="actions wide"><button>Save profile</button></div></form>';
+  const extras = [p.gender && ['Gender',p.gender],p.status && ['Status',p.status],p.interests && ['Interests',p.interests],p.bio && ['Bio',p.bio]].filter(Boolean);
   const details = extras.length ? '<dl class="notice-details">'+extras.map(([label,value])=>'<dt>'+label+'</dt><dd>'+escape(value)+'</dd>').join('')+'</dl>' : '';
   const editor = p.name ? '<details class="card profile-editor"><summary>Edit profile</summary>'+fields+'</details>' :
     card('Create your profile',fields);
-  const share = p.name ? card('Share with the founder','<p>Send your name, roll number, batch and practical group to the CampusOne founder by email. Sharing is optional.</p><button id="share-profile">Send profile summary</button>') : '';
-  return '<div class="profile-layout">'+identity+details+editor+share+
+  return '<div class="profile-layout">'+identity+details+editor+
     '<div class="section">'+card('Backup','<p>Keep a copy of your profile and attendance when changing browsers or devices.</p><div class="actions"><button id="export">Download backup</button><label>Restore backup<input type="file" id="import" accept=".json,application/json"></label></div>')+'</div></div>';
 }
 function noticePage() {
@@ -477,14 +481,14 @@ main.addEventListener('submit',async event=>{
     if(save({attendance:[...state.attendance.filter(r=>r.id!==editing),row]})){editing='';render();status('Session saved.');}
   }
   if(form.id==='profile-form') {
-    const {photo,group,...fields}=values;
+    const {photo,...fields}=values;
     let photoUrl=state.profile?.photo??'';
     if(photo.size) {
       if(photo.size>1048576||!/^image\/(jpeg|png|webp)$/.test(photo.type)){status('Choose a JPEG, PNG or WebP up to 1 MB.');return;}
       try {photoUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(photo);});}
       catch {status('The photo could not be read.');return;}
     }
-    if(save({profile:{...fields,id:state.profile?.id??id(),groupChoice:group,group:group==='From roll number'?groupFor(fields.roll):group,photo:photoUrl}})){
+    if(save({profile:{...fields,id:state.profile?.id??id(),group:groupFor(fields.roll),photo:photoUrl}})){
       render();status('Profile saved.');
     }
   }
@@ -492,10 +496,6 @@ main.addEventListener('submit',async event=>{
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
-  if(button.id==='share-profile' && state.profile) {
-    void sendProfileSummary(button, state.profile);
-    return;
-  }
   if(button.matches('[data-vote]')){void changeDishVote(button);return;}
   const {edit,remove,poll,option}=button.dataset;
   if(edit) {
@@ -523,7 +523,8 @@ const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value
 function validBackup(data) {
   const p=data?.profile;
   return data?.version===1&&(p===null||(p&&typeof p.id==='string'&&typeof p.name==='string'&&
-    ['name','roll','section','hostel','groupChoice','group','status','interests','clubs','photo'].every(k=>typeof p[k]==='string')&&
+    ['name','roll','status','interests','photo'].every(k=>typeof p[k]==='string')&&
+    ['gender','bio','group'].every(k=>p[k]===undefined||typeof p[k]==='string')&&
     (!p.photo||/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(p.photo))))&&Array.isArray(data.attendance)&&
     new Set(data.attendance.map(r=>r?.id)).size===data.attendance.length&&
     data.attendance.every(r=>r&&typeof r.id==='string'&&validDate(r.date)&&subjects.includes(r.subject)&&Object.hasOwn(targets,r.type)&&
@@ -531,6 +532,26 @@ function validBackup(data) {
 }
 main.addEventListener('change',async event=>{
   const {id,value,files}=event.target;
+  if (id==='profile-photo' && files.length) {
+    const input=event.target;
+    const file=files[0];
+    if(file.size>1048576||!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      input.value='';
+      status('Choose a JPEG, PNG or WebP up to 1 MB.');
+      return;
+    }
+    const reader=new FileReader();
+    reader.onload=()=>{
+      if (!input.isConnected || input.files[0]!==file) return;
+      const image=document.createElement('img');
+      image.src=reader.result;
+      image.alt='Selected profile photo';
+      input.parentElement.querySelector('#profile-photo-preview').replaceChildren(image);
+    };
+    reader.onerror=()=>status('The photo could not be read.');
+    reader.readAsDataURL(file);
+    return;
+  }
   if(id==='menu-date'&&validDate(value)){selectedMenu=value;render();document.querySelector('#menu-date').focus();}
   if(id==='attendance-date'&&validDate(value)&&value>=CAMPUS.effectiveFrom&&value<=clock().date){
     attendanceDate=value;render();document.querySelector('#attendance-date').focus();
@@ -639,23 +660,3 @@ function showFreshersNotice() {
 }
 showFreshersNotice();
 
-async function sendProfileSummary(button, profile) {
-  if (button.disabled) return;
-  button.disabled = true;
-  button.textContent = 'Sending…';
-  try {
-    const response = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json'},
-      body: JSON.stringify({access_key:'100c5946-0b64-483f-805a-2e089aee4c2a', subject:'[CampusOne] Student profile',
-        message:'Student-shared profile summary', student_name:profile.name, roll_number:profile.roll,
-        batch:'MBBS 2026', practical_group:profile.group})
-    });
-    if (!response.ok || !(await response.json()).success) throw Error();
-    button.textContent = 'Summary submitted';
-    status('Profile summary submitted.');
-  } catch {
-    button.disabled = false;
-    button.textContent = 'Send profile summary';
-    status('Could not send your summary. Please try again.');
-  }
-}

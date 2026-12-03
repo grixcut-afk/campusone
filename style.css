@@ -193,3 +193,16 @@ details.card>.form{margin-top:.75rem}
 .profile-editor summary { cursor:pointer; font-weight:700; color:var(--accent); }
 .profile-editor[open] summary { margin-bottom:1rem; }
 .profile-layout .section,.profile-layout .notice-details { margin:0; }
+
+.profile-photo-field { display: flex; align-items: center; gap: 1rem; }
+.profile-photo-field .profile-photo-picker { position: relative; display: block; cursor: pointer; }
+.profile-photo-preview { width: 76px; height: 98px; display: grid; place-items: center; overflow: hidden; background: var(--soft); border: 1px dashed var(--accent); border-radius: 16px; color: var(--accent); }
+.profile-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.profile-photo-placeholder { position: relative; width: 32px; height: 31px; opacity: .65; }
+.profile-photo-placeholder::before { content: ''; position: absolute; top: 0; left: 9px; width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+.profile-photo-placeholder::after { content: ''; position: absolute; bottom: 0; width: 32px; height: 13px; border-radius: 12px 12px 4px 4px; background: currentColor; }
+.profile-photo-add { position: absolute; right: -.4rem; bottom: -.35rem; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: white; background: #4931df; font-size: 1.25rem; box-shadow: 0 0 0 2px var(--panel); }
+.profile-photo-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.profile-photo-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 16px; }
+.student-identity .profile-photo-preview { flex: none; }
+.profile-layout .notice-details dd { white-space: pre-wrap; }
