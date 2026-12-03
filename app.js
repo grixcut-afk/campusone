@@ -46,7 +46,7 @@ function groupFor(roll) {
 function renderTheme() {
   document.documentElement.dataset.theme = state.theme;
   const nextTheme = state.theme === 'dark' ? 'Light' : 'Dark';
-  theme.textContent = nextTheme;
+  theme.textContent = nextTheme === 'Dark' ? 'Dark mode 🌙' : 'Light mode ☀️';
   theme.setAttribute('aria-label', nextTheme + ' mode');
 }
 theme.onclick = () => {if(save({theme:state.theme==='dark'?'light':'dark'}))renderTheme();};
