@@ -44,6 +44,3 @@
   to{opacity:1;transform:translateY(0)}
 }
 
-/* Homepage smoke overlay */
-.home-intro{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.home-intro{display:none}}

@@ -339,15 +339,12 @@ function refreshTime() {
 }
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let pageTransition;
-let stopHomeIntro;
 reducedMotion.addEventListener('change',()=>{
   if(!reducedMotion.matches)return;
   pageTransition?.cancel();
-  stopHomeIntro?.();
 });
 window.addEventListener('hashchange',()=>{
   editing='';
-  stopHomeIntro?.();
   pageTransition?.cancel();
   render();
   main.focus({preventScroll:true});
@@ -363,6 +360,3 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTim
 setInterval(refreshTime,1000);
 renderTheme();
 render();
-if(page()==='home'&&!reducedMotion.matches){
-  stopHomeIntro=playHomeSmoke(()=>{stopHomeIntro=undefined;});
-}
