@@ -25,3 +25,38 @@
 .site-info { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
 .site-info > a { display: inline-block; margin-bottom: 1rem; }
 .site-info h2 { font-size: 1.15rem; margin-top: 1.3rem; }
+
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding: .35rem .95rem .35rem .4rem;
+  border: 1px solid var(--line, var(--edge));
+  border-radius: 999px;
+  background: var(--panel, var(--paper));
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 700;
+  transition: border-color .28s ease, background-color .28s ease, transform .28s ease;
+}
+.site-info > .back-home { display: inline-flex; }
+.back-home-icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.back-home:hover { border-color: var(--accent); background: var(--soft); }
+.back-home:active { transform: scale(.98); }
+.back-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .back-home { transition: none; }
+  .back-home:active { transform: none; }
+}
