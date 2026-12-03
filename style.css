@@ -173,3 +173,5 @@ details.card>.form{margin-top:.75rem}
 }
 .notice-details dt { font-weight: 700; }
 .notice-details dd { margin: 0; overflow-wrap: anywhere; }
+
+.top #theme { padding-inline: .6rem; }
