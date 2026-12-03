@@ -265,7 +265,7 @@ const CAMPUS = {
       title: 'Freshers Party',
       date: '2026-12-12',
       audience: 'MBBS 2026',
-      text: 'ASIMSR is organising a Freshers Party to welcome the first-year MBBS 2026 batch. Time, venue, and programme details are to be announced.',
+      text: 'ASIMSR is organising a Freshers Party to welcome the first-year MBBS 2026 batch. Venue: ASIMSR college campus. Start time: To be announced.',
     },
   ],
   resources: [],
