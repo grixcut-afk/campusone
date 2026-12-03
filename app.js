@@ -261,7 +261,9 @@ function home(now) {
     card('Today’s classes','<div id="today-classes">'+(next.length?classList(next,now,now.date):'<p class="meta">No more sessions listed today.</p>')+'</div><p>'+link('classes','View timetable')+'</p>')+
     card('Latest notices',shared(CAMPUS.notices.slice(0,3),'No notices published yet.')+'<p>'+link('notices','See notices')+'</p>')+
     card('My attendance','<p class="meta">'+state.attendance.length+' recorded sessions · 75% lectures · 80% practicals</p>'+link('attendance','Track attendance'))+
-    card('Coming up',shared(CAMPUS.events.filter(item=>!item.date||item.date>=now.date).slice(0,3),'No upcoming events or exams listed.')+'<p>'+link('life','Student life')+'</p>')+'</div>';
+    card('Coming up',shared(CAMPUS.events.filter(item=>!item.date||item.date>=now.date).slice(0,3),'No upcoming events or exams listed.')+'<p>'+link('life','Student life')+'</p>')+'</div><div class="grid">'+
+    card('Student feedback','<p>Tell us how a part of CampusOne worked for you.</p><a class="button" href="feedback.html">Give feedback</a>')+
+    card('Suggestions','<p>Have an idea for CampusOne? Suggest a feature for your batch.</p><a class="button" href="suggestions.html">Suggest a feature</a>')+'</div>';
 }
 function dateField(id,date) {return '<label>Choose date <input id="'+id+'" type="date" required value="'+escape(date)+'"></label>';}
 function mess(now) {
