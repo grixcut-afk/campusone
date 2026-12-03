@@ -350,21 +350,38 @@ function attendance(now) {
     '<label>Attendance<select name="mark">'+options(['Present','Absent'])+'</select></label><div class="actions wide"><button>Save session</button><button type="button" id="cancel-edit" class="secondary" hidden>Cancel edit</button></div></form></details>'+
     '<div class="grid section">'+cards+'</div>'+card('Session history',entries(history,'Your saved sessions will appear here.'));
 }
+const profilePhotoLimit = 5 * 1024 * 1024;
+async function resizeProfilePhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/webp', .85);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 function profile() {
   const p = state.profile ?? {};
   const avatar = p.photo ? '<img src="'+escape(p.photo)+'" alt="Profile photo">' :
     '<span class="profile-photo-placeholder" aria-hidden="true"></span>';
   const savedPhoto = p.name ? '<div class="profile-photo-preview">'+avatar+'</div>' : '';
   const identity = '<section class="student-identity">'+savedPhoto+'<div><p class="eyebrow">ASIMSR · MBBS 2026</p>'+
-    '<h1>'+escape(p.name || 'My student profile')+'</h1>'+
+    '<h1>'+escape(p.name || 'Self Intro')+'</h1>'+
     (p.name ? '<p>Roll '+escape(p.roll)+'</p>' :
-    '<p>Create an optional profile that CampusOne remembers in this browser.</p>')+'</div></section>';
+    '<p>Create a profile on CampusOne that can represent you virtually</p>')+'</div></section>';
   const fields = '<form id="profile-form" class="form">'+
     '<div class="wide profile-photo-field"><label class="profile-photo-picker">'+
     '<span id="profile-photo-preview" class="profile-photo-preview">'+avatar+'</span>'+
     '<span class="profile-photo-add" aria-hidden="true">+</span>'+
     '<input id="profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload profile photo" aria-describedby="profile-photo-hint"></label>'+
-    '<p class="meta" id="profile-photo-hint">Profile photo · Optional<br>JPEG, PNG or WebP up to 1 MB</p></div>'+
+    '<p class="meta" id="profile-photo-hint">Profile photo<br>JPEG, PNG or WebP up to 5 MB</p></div>'+
     '<label>Name<input name="name" maxlength="80" value="'+escape(p.name)+'" required></label>'+
     '<label>Roll number<input name="roll" type="number" min="1" max="250" value="'+escape(p.roll)+'" required></label>'+
     '<label>Gender (optional)<input name="gender" maxlength="40" value="'+escape(p.gender)+'"></label>'+
@@ -484,8 +501,8 @@ main.addEventListener('submit',async event=>{
     const {photo,...fields}=values;
     let photoUrl=state.profile?.photo??'';
     if(photo.size) {
-      if(photo.size>1048576||!/^image\/(jpeg|png|webp)$/.test(photo.type)){status('Choose a JPEG, PNG or WebP up to 1 MB.');return;}
-      try {photoUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(photo);});}
+      if(photo.size>profilePhotoLimit||!/^image\/(jpeg|png|webp)$/.test(photo.type)){status('Choose a JPEG, PNG or WebP up to 5 MB.');return;}
+      try {photoUrl=await resizeProfilePhoto(photo);}
       catch {status('The photo could not be read.');return;}
     }
     if(save({profile:{...fields,id:state.profile?.id??id(),group:groupFor(fields.roll),photo:photoUrl}})){
@@ -535,9 +552,9 @@ main.addEventListener('change',async event=>{
   if (id==='profile-photo' && files.length) {
     const input=event.target;
     const file=files[0];
-    if(file.size>1048576||!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+    if(file.size>profilePhotoLimit||!/^image\/(jpeg|png|webp)$/.test(file.type)) {
       input.value='';
-      status('Choose a JPEG, PNG or WebP up to 1 MB.');
+      status('Choose a JPEG, PNG or WebP up to 5 MB.');
       return;
     }
     const reader=new FileReader();
