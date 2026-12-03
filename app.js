@@ -352,6 +352,20 @@ function attendance(now) {
     '<div class="grid section">'+cards+'</div>'+card('Session history',entries(history,'Your saved sessions will appear here.'));
 }
 const profilePhotoLimit = 5 * 1024 * 1024;
+async function syncStudentProfile(profile) {
+  const tokenKey = key + '.profile-write.' + profile.id;
+  const token = localStorage.getItem(tokenKey) || crypto.randomUUID();
+  localStorage.setItem(tokenKey, token);
+  const {name,roll,gender,status,interests,bio,photo} = profile;
+  const response = await fetch('https://campusone-meal-votes.akshitpayalnever.chatgpt.site/profiles', {
+    method:'POST',
+    credentials:'omit',
+    headers:{'Content-Type':'application/json','X-Voter-Token':token},
+    signal:AbortSignal.timeout(12000),
+    body:JSON.stringify({name,roll:Number(roll),gender,status,interests,bio,photo})
+  });
+  if (!response.ok || !(await response.json()).saved) throw new Error('Profile sync failed');
+}
 async function resizeProfilePhoto(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -389,6 +403,7 @@ function profile() {
     '<label>Status (optional)<input name="status" maxlength="80" value="'+escape(p.status)+'"></label>'+
     '<label class="wide">Interests (optional)<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
     '<label class="wide">Bio (optional)<textarea name="bio" rows="3" maxlength="300">'+escape(p.bio)+'</textarea></label>'+
+    '<p class="meta wide">Saving stores your profile in this browser and in CampusOne’s private records. <a href="privacy.html">Privacy Policy</a></p>'+
     '<div class="actions wide"><button>Save profile</button></div></form>';
   const extras = [p.gender && ['Gender',p.gender],p.status && ['Status',p.status],p.interests && ['Interests',p.interests],p.bio && ['Bio',p.bio]].filter(Boolean);
   const details = extras.length ? '<dl class="notice-details">'+extras.map(([label,value])=>'<dt>'+label+'</dt><dd>'+escape(value)+'</dd>').join('')+'</dl>' : '';
@@ -537,14 +552,30 @@ main.addEventListener('submit',async event=>{
       status('Enter a whole roll number from 1 to 250.');
       return;
     }
-    let photoUrl=state.profile?.photo??'';
-    if(photo.size) {
-      if(photo.size>profilePhotoLimit||!/^image\/(jpeg|png|webp)$/.test(photo.type)){status('Choose a JPEG, PNG or WebP up to 5 MB.');return;}
-      try {photoUrl=await resizeProfilePhoto(photo);}
-      catch {status('The photo could not be read.');return;}
-    }
-    if(save({profile:{...fields,id:state.profile?.id??id(),group:groupFor(fields.roll),photo:photoUrl}})){
-      render();status('Profile saved.');
+    const button = form.querySelector('button[type="submit"], button:not([type])');
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Saving…';
+    try {
+      let photoUrl=state.profile?.photo??'';
+      if(photo.size) {
+        if(photo.size>profilePhotoLimit||!/^image\/(jpeg|png|webp)$/.test(photo.type)){status('Choose a JPEG, PNG or WebP up to 5 MB.');return;}
+        try {photoUrl=await resizeProfilePhoto(photo);}
+        catch {status('The photo could not be read.');return;}
+      }
+      const profile = {...fields,name:fields.name.trim(),id:state.profile?.id??id(),group:groupFor(fields.roll),photo:photoUrl};
+      if (!profile.name) { status('Enter your name.'); return; }
+      if (!save({profile})) return;
+      try {
+        await syncStudentProfile(profile);
+        status('Profile saved.');
+      } catch {
+        status('Saved on this device. Open Edit profile and save again to retry syncing.');
+      }
+      render();
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save profile';
     }
   }
 });
