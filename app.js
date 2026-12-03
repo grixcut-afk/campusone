@@ -19,7 +19,7 @@ const time = (value) => {
 };
 const range = (start,end) => time(start)+' – '+time(end);
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defaultState = {profile:null,attendance:[],theme:'light',votes:{},mealFeedback:{}};
+const defaultState = {profile:null,attendance:[],theme:'light',votes:{}};
 let state = defaultState;
 let statusTimer;
 try { state = {...defaultState,...JSON.parse(localStorage.getItem(key))}; } catch {}
@@ -111,7 +111,7 @@ function mealDishes(date,name) {
   return '<ul class="dish-list" role="list">'+dishes.map(dish=>{
     const label=dish.replace(/ \(1 (?:plate|serving)\)$/i,'').toLowerCase();
     const {image,x,y}=foodImages.get(label)??defaultFoodImage;
-    return '<li><span class="'+image+'" aria-hidden="true" style="background-position:'+x+'% '+y+'%"></span><span>'+escape(dish)+'</span></li>';
+    return '<li><span class="'+image+'" aria-hidden="true" style="background-position:'+x+'% '+y+'%"></span><span class="dish-name">'+escape(dish)+'</span>'+dishVoteControls(date,name,dish)+'</li>';
   }).join('')+'</ul>';
 }
 function mealFor(now) {
@@ -120,38 +120,120 @@ function mealFor(now) {
   const tomorrow = new Date(dateAt(now.date).getTime()+86400000);
   return {meal:current??next??CAMPUS.mealTimes[0],date:current||next?now.date:clock(tomorrow).date,live:!!current};
 }
-function mealFeedback(date,name) {
-  const mealKey=date+'|'+name;
-  const feedback=state.mealFeedback[mealKey]??{};
-  const controls=[['like','👍','Like'],['dislike','👎','Dislike']].map(([value,icon,label])=>
-    '<button type="button" class="secondary meal-reaction" data-reaction="'+value+'" aria-label="'+label+' '+name+'" title="'+label+'" aria-pressed="'+(feedback.reaction===value)+'">'+icon+'</button>').join('');
-  const ratingOptions='<option value="">☆ Rate</option>'+[1,2,3,4,5].map(score=>
-    '<option value="'+score+'"'+(feedback.rating===score?' selected':'')+'>★ '+score+'/5</option>').join('');
-  return '<div class="meal-feedback" role="group" aria-label="'+name+' feedback for '+prettyDate(date)+'" data-meal-feedback="'+mealKey+'">'+controls+
-    '<select class="meal-rating" aria-label="Rate '+name+' out of 5">'+ratingOptions+'</select></div>';
+const mealVotesUrl="https://campusone-meal-votes.akshitpayalnever.chatgpt.site/votes";
+const mealVoteDays=new Map();
+let voterToken='';
+try {
+  const storageKey='campusone.dish-voter.v1';
+  voterToken=localStorage.getItem(storageKey)||crypto.randomUUID();
+  localStorage.setItem(storageKey,voterToken);
+} catch {voterToken='';}
+
+function dishKey(dish) {return dish.normalize('NFKC').trim().toLowerCase();}
+function voteDay(date) {
+  if(!mealVoteDays.has(date))mealVoteDays.set(date,{items:null,checked:0,reading:null,writes:0});
+  return mealVoteDays.get(date);
 }
-function updateMealFeedback(mealKey,changes) {
-  const feedback={...state.mealFeedback[mealKey],...changes};
-  const mealFeedback={...state.mealFeedback};
-  if(feedback.reaction||feedback.rating)mealFeedback[mealKey]=feedback;
-  else delete mealFeedback[mealKey];
-  const saved=save({mealFeedback});
-  const current=state.mealFeedback[mealKey]??{};
-  for(const group of main.querySelectorAll('[data-meal-feedback]')){
-    if(group.dataset.mealFeedback!==mealKey)continue;
-    for(const button of group.querySelectorAll('[data-reaction]')){
-      button.setAttribute('aria-pressed',String(button.dataset.reaction===current.reaction));
-    }
-    group.querySelector('.meal-rating').value=current.rating||'';
+function dishVotes(date,meal,dish) {
+  return voteDay(date).items?.get(meal+'|'+dish)??{up:0,down:0,mine:0};
+}
+function mealScore(date,meal) {
+  const day=voteDay(date);
+  if(!day.items)return day.checked?'Scores unavailable':'Loading score…';
+  let up=0,down=0;
+  for(const dish of new Set((CAMPUS.menus[date]?.[meal]??[]).map(dishKey))){
+    const item=dishVotes(date,meal,dish);
+    up+=item.up;
+    down+=item.down;
   }
-  if(saved)status('Meal feedback updated.');
+  const total=up+down;
+  return total?'★ '+(1+4*up/total).toFixed(1)+'/5 · '+total+' '+(total===1?'vote':'votes'):'☆ No votes yet';
+}
+function scoreLabel(date,meal) {
+  if(!CAMPUS.menus[date]?.[meal]?.length)return '';
+  return '<span class="meal-score" data-score-date="'+date+'" data-score-meal="'+meal+'" title="Each upvote counts as 5 stars. Each downvote counts as 1 star.">'+mealScore(date,meal)+'</span>';
+}
+function dishVoteControls(date,meal,dish) {
+  const key=dishKey(dish);
+  const ready=!!voteDay(date).items;
+  const data=dishVotes(date,meal,key);
+  const buttons=[[1,'⬆','Upvote',data.up],[-1,'⬇','Downvote',data.down]].map(([value,arrow,label,total])=>
+    '<button type="button" class="secondary dish-vote" data-vote="'+value+'" aria-pressed="'+(data.mine===value)+'" aria-label="'+escape(label+' '+dish)+'"'+
+    (!ready||!voterToken?' disabled':'')+'><span aria-hidden="true">'+arrow+'</span> <span class="dish-vote-count">'+(ready?total:'–')+'</span></button>').join('');
+  return '<span class="dish-votes" role="group" aria-label="'+escape('Votes for '+dish)+'" data-vote-date="'+date+'" data-vote-meal="'+meal+'" data-vote-dish="'+escape(key)+'">'+buttons+'</span>';
+}
+function paintDishVotes(date) {
+  const ready=!!voteDay(date).items;
+  for(const group of main.querySelectorAll('[data-vote-date]')){
+    const {voteDate,voteMeal,voteDish}=group.dataset;
+    if(voteDate!==date)continue;
+    const data=dishVotes(date,voteMeal,voteDish);
+    const waiting=voteDay(date).writes>0;
+    for(const button of group.querySelectorAll('[data-vote]')){
+      const up=button.dataset.vote==='1';
+      button.setAttribute('aria-pressed',String(data.mine===Number(button.dataset.vote)));
+      button.querySelector('.dish-vote-count').textContent=ready?(up?data.up:data.down):'–';
+      button.disabled=!ready||!voterToken||waiting;
+    }
+  }
+  for(const score of main.querySelectorAll('[data-score-date]')){
+    if(score.dataset.scoreDate===date)score.textContent=mealScore(date,score.dataset.scoreMeal);
+  }
+}
+function storeDishVotes(day,result) {
+  day.items=new Map(result.votes.map(row=>[row.meal+'|'+row.dish,row]));
+  day.checked=Date.now();
+}
+async function readDishVotes(date) {
+  const day=voteDay(date);
+  if(day.reading||day.writes||Date.now()-day.checked<15000)return;
+  const headers=voterToken?{'X-Voter-Token':voterToken}:{};
+  const reading=fetch(mealVotesUrl+'?date='+encodeURIComponent(date),{headers});
+  day.reading=reading;
+  try {
+    const result=await reading;
+    if(!result.ok)throw new Error();
+    const data=await result.json();
+    if(day.reading===reading)storeDishVotes(day,data);
+  } catch {
+    if(day.reading===reading)day.checked=Date.now();
+  } finally {
+    if(day.reading===reading){day.reading=null;paintDishVotes(date);}
+  }
+}
+function refreshDishVotes() {
+  if(document.hidden||!['home','mess'].includes(page()))return;
+  const dates=new Set([...main.querySelectorAll('[data-score-date]')].map(score=>score.dataset.scoreDate));
+  for(const date of dates)void readDishVotes(date);
+}
+async function changeDishVote(button) {
+  const {voteDate:date,voteMeal:meal,voteDish:dish}=button.closest('[data-vote-date]').dataset;
+  const day=voteDay(date);
+  if(!day.items||!voterToken||day.writes)return;
+  const picked=Number(button.dataset.vote);
+  const vote=dishVotes(date,meal,dish).mine===picked?0:picked;
+  day.reading=null;
+  day.writes++;
+  paintDishVotes(date);
+  try {
+    const result=await fetch(mealVotesUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Voter-Token':voterToken},body:JSON.stringify({date,meal,dish,vote})});
+    if(!result.ok)throw new Error();
+    storeDishVotes(day,await result.json());
+    status(vote?'Dish vote saved.':'Dish vote removed.');
+  } catch {
+    day.checked=0;
+    status('Could not save the vote. Please try again.');
+  } finally {
+    day.writes--;
+    paintDishVotes(date);
+  }
 }
 function featuredKey(now,{meal:[name],date,live}) {
   return [now.date,date,name,live].join('|');
 }
 function featured(now,current=mealFor(now)) {
   const {meal:[name,start,end],date,live}=current;
-  return '<section class="card featured" data-feature-key="'+featuredKey(now,current)+'"><div class="row"><div><div class="'+(live?'live':'meta')+'">'+(live?'Serving now':'Next meal')+'</div><h2>'+name+'</h2></div><div class="meal-header-controls">'+pill((date!==now.date?'Tomorrow · ':'')+range(start,end))+mealFeedback(date,name)+'</div></div>'+mealDishes(date,name)+(page()==='mess'?'':link('mess','Full mess menu'))+'</section>';
+  return '<section class="card featured" data-feature-key="'+featuredKey(now,current)+'"><div class="row"><div><div class="'+(live?'live':'meta')+'">'+(live?'Serving now':'Next meal')+'</div><h2>'+name+'</h2></div><div class="meal-header-controls">'+pill((date!==now.date?'Tomorrow · ':'')+range(start,end))+scoreLabel(date,name)+'</div></div>'+mealDishes(date,name)+(page()==='mess'?'':link('mess','Full mess menu'))+'</section>';
 }
 function classRows(date) {
   if(date<CAMPUS.effectiveFrom)return [];
@@ -184,9 +266,9 @@ function home(now) {
 function dateField(id,date) {return '<label>Choose date <input id="'+id+'" type="date" required value="'+escape(date)+'"></label>';}
 function mess(now) {
   const date=selectedMenu||now.date;
-  return head('Mess menu','Serving times are in India Standard Time. Meal feedback is saved on this device. Food images are AI-generated illustrations.')+'<div id="meal-feature">'+featured(now)+'</div>'+
+  return head('Mess menu','Serving times are in India Standard Time. Dish vote totals are shared. Each upvote counts as 5 stars and each downvote as 1 toward the meal score. Food images are AI-generated illustrations.')+'<div id="meal-feature">'+featured(now)+'</div>'+
     '<section class="card day-menu"><div class="row"><h2>'+prettyDate(date)+'</h2>'+dateField('menu-date',date)+'</div>'+
-    CAMPUS.mealTimes.map(([name,start,end])=>'<article class="entry meal-entry"><div class="row"><h3>'+name+'</h3><div class="meal-header-controls">'+pill(range(start,end))+mealFeedback(date,name)+'</div></div>'+mealDishes(date,name)+'</article>').join('')+'</section>';
+    CAMPUS.mealTimes.map(([name,start,end])=>'<article class="entry meal-entry"><div class="row"><h3>'+name+'</h3><div class="meal-header-controls">'+pill(range(start,end))+scoreLabel(date,name)+'</div></div>'+mealDishes(date,name)+'</article>').join('')+'</section>';
 }
 function classes(now) {
   const date=selectedClass||now.date;
@@ -293,6 +375,7 @@ function render() {
     groups:()=>head('Groups','WhatsApp groups for MBBS 2026.')+card('Group directory',shared(CAMPUS.groups,'No groups listed yet.'))};
   main.innerHTML=screens[route](now);
   document.title=pages[route]+' · CampusOne';
+  refreshDishVotes();
 }
 const id = () => typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 let editing='';
@@ -323,12 +406,8 @@ main.addEventListener('submit',async event=>{
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
-  const {edit,remove,poll,option,reaction}=button.dataset;
-  if(reaction) {
-    const {mealFeedback:mealKey}=button.closest('[data-meal-feedback]').dataset;
-    updateMealFeedback(mealKey,{reaction:state.mealFeedback[mealKey]?.reaction===reaction?'':reaction});
-    return;
-  }
+  if(button.matches('[data-vote]')){void changeDishVote(button);return;}
+  const {edit,remove,poll,option}=button.dataset;
   if(edit) {
     const row=state.attendance.find(r=>r.id===edit);
     if(!row)return;
@@ -361,11 +440,6 @@ function validBackup(data) {
 }
 main.addEventListener('change',async event=>{
   const {id,value,files}=event.target;
-  if(event.target.classList.contains('meal-rating')){
-    const {mealFeedback:mealKey}=event.target.closest('[data-meal-feedback]').dataset;
-    updateMealFeedback(mealKey,{rating:Number(value)});
-    return;
-  }
   if(id==='menu-date'&&validDate(value)){selectedMenu=value;render();document.querySelector('#menu-date').focus();}
   if(id==='class-date'&&validDate(value)){selectedClass=value;render();document.querySelector('#class-date').focus();}
   if(id==='audience'){audience=value;render();document.querySelector('#audience').focus();}
@@ -391,6 +465,7 @@ function refreshTime() {
   if(meal){
     const current=mealFor(now);
     if(meal.firstElementChild?.dataset.featureKey!==featuredKey(now,current))meal.innerHTML=featured(now,current);
+    refreshDishVotes();
   }
   const today=document.querySelector('#today-classes');
   if(today){
