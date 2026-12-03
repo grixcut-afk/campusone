@@ -93,3 +93,33 @@ details.card>.form{margin-top:.75rem}
 .attendance-clock{display:grid;place-items:center;margin:auto;width:4rem;height:4rem;border-radius:20px;font-size:2.5rem;background:var(--panel);color:var(--accent)}
 .attendance-preview h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.1;margin:.35rem 0}
 .attendance-preview p:not(.eyebrow){max-width:34rem;color:var(--muted);margin:1rem auto 1.5rem}
+
+.freshers-popup {
+  position: fixed;
+  z-index: 4;
+  inset-inline-end: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(24rem, calc(100% - 2rem));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .75rem;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 12px 36px #17113633;
+  animation: freshers-arrive .35s ease-out;
+}
+.freshers-popup img { border-radius: 12px; object-fit: cover; }
+.freshers-popup p { margin: .1rem 0 .25rem; color: var(--muted); font-size: .85rem; }
+.freshers-popup a { font-weight: 650; }
+.freshers-popup button { width: 44px; height: 44px; padding: 0; font-size: 1.35rem; }
+@keyframes freshers-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .freshers-popup { animation: none; }
+}

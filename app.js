@@ -565,3 +565,42 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTim
 setInterval(refreshTime,1000);
 renderTheme();
 render();
+
+
+function showFreshersNotice() {
+  const notice = CAMPUS.notices.find(item => item.id === 'freshers-party-2026');
+  if (!notice || clock().date > notice.date) return;
+  const storageKey = 'campusone.seen.' + notice.id;
+  try {
+    if (sessionStorage.getItem(storageKey)) return;
+    sessionStorage.setItem(storageKey, '1');
+  } catch {}
+
+  const popup = document.createElement('aside');
+  popup.className = 'freshers-popup';
+  popup.setAttribute('aria-label', notice.title + ' announcement');
+  popup.innerHTML =
+    '<img src="freshers-party.webp" width="64" height="64" alt="">' +
+    '<div><strong>' + escape(notice.title) + '</strong><p>' +
+    escape(prettyDate(notice.date) + ' · ' + notice.audience) + '</p>' +
+    '<a href="#notices">View notice</a></div>' +
+    '<button class="quiet" type="button" aria-label="Dismiss Freshers Party announcement">×</button>';
+  let timer;
+  function dismiss() {
+    clearTimeout(timer);
+    popup.remove();
+  }
+  function startTimer() {
+    clearTimeout(timer);
+    timer = setTimeout(dismiss, 10000);
+  }
+  popup.querySelector('button').addEventListener('click', dismiss);
+  popup.querySelector('a').addEventListener('click', dismiss);
+  popup.addEventListener('focusin', () => clearTimeout(timer));
+  popup.addEventListener('focusout', event => {
+    if (!popup.contains(event.relatedTarget)) startTimer();
+  });
+  document.body.append(popup);
+  startTimer();
+}
+showFreshersNotice();
