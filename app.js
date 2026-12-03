@@ -260,7 +260,8 @@ function classList(rows,now,date) {
 }
 function home(now) {
   const next = classRows(now.date).filter(([,end])=>end>now.time).slice(0,3);
-  return '<section class="hero"><div class="eyebrow">ASIMSR · MBBS 2026</div>'+
+  return '<section class="hero"><div class="hero-top"><div class="eyebrow">ASIMSR · MBBS 2026</div>'+
+    (state.profile?.name?.trim()?'':'<a class="hero-create-profile" href="#profile">Create profile</a>')+'</div>'+
     '<h1>'+(state.profile?.name?'Welcome back, '+escape(state.profile.name):'Today at ASIMSR')+'</h1><p class="hero-college">Ajay Sangaal Institute of Medical Science and Research</p>'+
     '<p class="hero-date"><span class="hero-calendar" aria-hidden="true"></span><time datetime="'+now.date+'">'+prettyDate(now.date)+'</time></p>'+
     '<div class="hero-links"><a class="button hero-primary" href="#classes">Timetable</a>'+
