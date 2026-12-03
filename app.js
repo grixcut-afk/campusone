@@ -289,6 +289,34 @@ function forecast(present,total,target) {
 function options(values,selected='') {
   return values.map(value=>'<option'+(selected===value?' selected':'')+'>'+escape(value)+'</option>').join('');
 }
+let attendanceDate='';
+function attendanceSlots(date) {
+  return classRows(date).map(([start,end,label,format,group,detail])=>{
+    const choices=label.split(' / ').filter(subject=>subjects.includes(subject));
+    const category=format==='Lecture'?'Lecture':/Dissection Hall|^Practical/.test(format)?'Practical':'';
+    return {start,end,label,format,group,detail,choices,category,key:[date,start,end,label,format].join('|')};
+  });
+}
+function scheduledRecord(slot,date) {
+  return state.attendance.find(row=>row.slotKey===slot.key)??state.attendance.find(row=>
+    !row.slotKey&&row.date===date&&row.start===slot.start&&slot.choices.includes(row.subject)&&(!slot.category||slot.category===row.type));
+}
+function attendanceTimetable(now) {
+  const date=attendanceDate||now.date;
+  const slots=attendanceSlots(date);
+  const rows=slots.map((slot,index)=>{
+    const row=scheduledRecord(slot,date);
+    const {start,end,label,format,group,detail,choices,category}=slot;
+    const note=[format,group,detail].filter(Boolean).join(' · ');
+    const controls=!choices.length?'<span class="meta">Programme entry</span>':
+      '<form class="attendance-slot" data-attendance-slot="'+index+'">'+
+      (choices.length>1?'<label>Subject<select name="subject" required><option value="">Choose subject</option>'+options(choices,row?.subject)+'</select></label>':'')+
+      (!category?'<label>Counts toward<select name="type" required><option value="">Choose category</option>'+options(Object.keys(targets),row?.type)+'</select></label>':'')+
+      '<div class="actions">'+['Present','Absent'].map(mark=>'<button class="secondary" name="mark" value="'+mark+'" aria-label="'+escape(mark+' for '+label+' at '+time(start))+'" aria-pressed="'+(row?.mark===mark)+'">'+mark+'</button>').join('')+'</div></form>';
+    return '<article class="entry attendance-schedule"><div><strong>'+escape(label)+'</strong><div class="meta">'+escape(range(start,end)+' · '+note)+'</div></div>'+controls+'</article>';
+  });
+  return card('Mark daily classes','<label class="attendance-day">Class date <input type="date" id="attendance-date" value="'+date+'" max="'+now.date+'" min="'+CAMPUS.effectiveFrom+'"></label>'+entries(rows,'No classes are scheduled for this date.'));
+}
 function attendance(now) {
   const cards=subjects.map(subject=>card(subject,Object.entries(targets).map(([type,target])=>{
     const records=state.attendance.filter(row=>row.subject===subject&&row.type===type);
@@ -299,10 +327,11 @@ function attendance(now) {
   }).join(''))).join('');
   const history=[...state.attendance].sort((a,b)=>b.date.localeCompare(a.date)).map(row=>
     '<div class="entry row"><div><strong>'+escape(row.subject)+'</strong><div class="meta">'+escape([row.date,row.start||null,row.type,row.mark].filter(Boolean).join(' · '))+'</div></div><div class="actions"><button class="secondary" data-edit="'+escape(row.id)+'">Edit</button><button class="secondary" data-remove="'+escape(row.id)+'">Delete</button></div></div>');
-  return head('Attendance','Personal records saved in this browser.')+card('Record a session',
+  return head('Attendance','Mark your timetable sessions. Your percentages use marked sessions and are saved in this browser.')+attendanceTimetable(now)+
+    '<details class="card section"'+(editing?' open':'')+'><summary>Record a session manually</summary>'+
     '<form id="attendance-form" class="form"><label>Subject<select name="subject">'+options(subjects)+'</select></label><label>Session type<select name="type">'+options(Object.keys(targets))+'</select></label>'+
     '<label>Date<input name="date" type="date" required value="'+now.date+'" max="'+now.date+'"></label><label>Start time (helps distinguish multiple sessions)<input name="start" type="time"></label>'+
-    '<label>Attendance<select name="mark">'+options(['Present','Absent'])+'</select></label><div class="actions wide"><button>Save session</button><button type="button" id="cancel-edit" class="secondary" hidden>Cancel edit</button></div></form>')+
+    '<label>Attendance<select name="mark">'+options(['Present','Absent'])+'</select></label><div class="actions wide"><button>Save session</button><button type="button" id="cancel-edit" class="secondary" hidden>Cancel edit</button></div></form></details>'+
     '<div class="grid section">'+cards+'</div>'+card('Session history',entries(history,'Your saved sessions will appear here.'));
 }
 function profile() {
@@ -383,6 +412,27 @@ main.addEventListener('submit',async event=>{
   event.preventDefault();
   const form=event.target;
   const values=Object.fromEntries(new FormData(form));
+  if(form.dataset.attendanceSlot!==undefined) {
+    const now=clock(),date=attendanceDate||now.date;
+    const slot=attendanceSlots(date)[Number(form.dataset.attendanceSlot)];
+    if(!slot?.choices.length||date>now.date||(date===now.date&&slot.start>now.time)){
+      status('You can mark this session once it starts.');return;
+    }
+    const subject=slot.choices.length===1?slot.choices[0]:values.subject;
+    const type=slot.category||values.type;
+    const mark=event.submitter?.value;
+    if(!slot.choices.includes(subject)||!Object.hasOwn(targets,type)||!['Present','Absent'].includes(mark))return;
+    const previous=scheduledRecord(slot,date);
+    const duplicate=state.attendance.find(row=>row.date===date&&row.start===slot.start&&row.subject===subject&&row.type===type&&row.id!==previous?.id);
+    if(duplicate){status('This class has already been recorded. Edit it in Session history.');return;}
+    const row={id:previous?.id??id(),date,start:slot.start,subject,type,mark,slotKey:slot.key};
+    if(save({attendance:[...state.attendance.filter(item=>item.id!==row.id),row]})){
+      editing='';render();
+      main.querySelector('[data-attendance-slot="'+Number(form.dataset.attendanceSlot)+'"] button[value="'+mark+'"]')?.focus();
+      status('Attendance saved.');
+    }
+    return;
+  }
   if(form.id==='attendance-form') {
     const row={...values,id:editing||id()};
     if(row.start && state.attendance.some(r=>r.id!==row.id&&r.date===row.date&&r.subject===row.subject&&r.type===row.type&&r.start===row.start)){
@@ -414,6 +464,7 @@ main.addEventListener('click',event=>{
     editing=edit;
     const form=document.querySelector('#attendance-form');
     for(const field of ['subject','type','date','start','mark'])form.elements[field].value=row[field]??'';
+    form.closest('details').open=true;
     form.querySelector('button').textContent='Update session';
     document.querySelector('#cancel-edit').hidden=false;
     form.elements.subject.focus();
@@ -441,6 +492,9 @@ function validBackup(data) {
 main.addEventListener('change',async event=>{
   const {id,value,files}=event.target;
   if(id==='menu-date'&&validDate(value)){selectedMenu=value;render();document.querySelector('#menu-date').focus();}
+  if(id==='attendance-date'&&validDate(value)&&value>=CAMPUS.effectiveFrom&&value<=clock().date){
+    attendanceDate=value;render();document.querySelector('#attendance-date').focus();
+  }
   if(id==='class-date'&&validDate(value)){selectedClass=value;render();document.querySelector('#class-date').focus();}
   if(id==='audience'){audience=value;render();document.querySelector('#audience').focus();}
   if(id==='import'&&files.length) {

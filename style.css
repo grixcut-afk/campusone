@@ -80,3 +80,11 @@
 .dish-votes .dish-vote[aria-pressed=true]{border-color:var(--vote-icon);background:var(--vote-tint)}
 .dish-vote[aria-pressed=true] .dish-vote-icon{background:var(--vote-solid);color:white}
 .dish-vote-count{font-variant-numeric:tabular-nums}
+
+.attendance-day{display:grid;gap:.25rem;max-width:14rem}
+.attendance-schedule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+.attendance-slot{display:flex;align-items:end;flex-wrap:wrap;gap:.5rem}
+.attendance-slot label{display:grid;gap:.2rem;font-size:.875rem}
+.attendance-slot button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
+details.card>summary{cursor:pointer;font-weight:700}
+details.card>.form{margin-top:.75rem}
