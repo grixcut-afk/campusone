@@ -60,3 +60,6 @@
 .study-book p{margin:.25rem 0 .38rem}
 .study-links{display:flex;flex-wrap:wrap;gap:.2rem .85rem;font-size:.9rem}
 @media(max-width:700px){.study-books{grid-template-columns:1fr}}
+
+.study-cover:has(img:not([hidden])){border-left:0;background:var(--panel)}
+.study-cover img{object-fit:contain;background:var(--panel)}

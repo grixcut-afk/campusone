@@ -230,7 +230,7 @@ function life() {
     card('Lost and found',shared(CAMPUS.lostFound,'No items listed.'))+
     card('Campus directory',shared(CAMPUS.directory,'No contacts listed yet.'))+'</div>';
 }
-const studyLinkLabels={pdf:'Open full PDF',download:'Get free manual',sample:'Open sample PDF',catalogue:'View publisher catalogue',publisher:'View publisher',record:'View library record'};
+const studyLinkLabels={pdf:'Open full PDF',download:'Get free manual',sample:'Open sample PDF',publisher:'View publisher',record:'View library record'};
 function studyBook(book) {
   const cover=safeUrl(book.cover);
   const url=safeUrl(book.url);
@@ -242,6 +242,7 @@ function studyBook(book) {
     '<h3>'+escape(book.title)+'</h3><p class="meta">'+escape(book.author)+'</p><div class="study-links">'+
     (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="'+escape(studyLinkLabels[book.kind]+' · '+book.title)+'">'+escape(studyLinkLabels[book.kind])+'</a>':'')+
     (source?'<a href="'+source+'" target="_blank" rel="noopener noreferrer" aria-label="'+escape('Download page · '+book.title)+'">Download page</a>':'')+
+    (book.kind==='unavailable'?'<span class="meta">Free full PDF unavailable</span>':'')+
     '</div></div></li>';
 }
 function studyPage() {

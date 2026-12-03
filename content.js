@@ -104,32 +104,32 @@ const CAMPUS = {
         "author": "CBS Publishers · Upper Limb and Thorax",
         "abbr": "BDC",
         "volume": "Vol. 1",
-        "kind": "catalogue",
-        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+        "kind": "unavailable",
+        "cover": "https://retailmaharaj.com/cdn/shop/files/71xIqnberxL.jpg?crop=center&height=1200&v=1766393647&width=1200"
       },
       {
         "title": "B.D. Chaurasia’s Human Anatomy, Volume 2",
         "author": "CBS Publishers · Lower Limb, Abdomen and Pelvis",
         "abbr": "BDC",
         "volume": "Vol. 2",
-        "kind": "catalogue",
-        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+        "kind": "unavailable",
+        "cover": "https://www.pustak-bhawan.com/uploads/media/2025/71C80icywTL__SL1500_.jpg"
       },
       {
         "title": "B.D. Chaurasia’s Human Anatomy, Volume 3",
         "author": "CBS Publishers · Head and Neck",
         "abbr": "BDC",
         "volume": "Vol. 3",
-        "kind": "catalogue",
-        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+        "kind": "unavailable",
+        "cover": "https://storeassets.im-cdn.com/media-manager/anandapublishersmedicalbook/fFhCKZryQfm4T8koiEKU_61W06GTVOrL_0x0_webp.jpg"
       },
       {
         "title": "B.D. Chaurasia’s Human Anatomy, Volume 4",
         "author": "CBS Publishers · Brain and Neuroanatomy",
         "abbr": "BDC",
         "volume": "Vol. 4",
-        "kind": "catalogue",
-        "url": "https://www.cbspd.com/assets/pdf/First-prof-catalogue_2025-26_4C.pdf#page=3"
+        "kind": "unavailable",
+        "cover": "https://img.clevup.in/261110/81-hdCikPNL_SL1500_-1759738483241.jpeg?format=webp&width=600"
       },
       {
         "title": "Gray’s Anatomy for Students",
@@ -206,8 +206,8 @@ const CAMPUS = {
         "title": "Textbook of Biochemistry for Medical Students",
         "author": "D. M. Vasudevan and colleagues · Jaypee",
         "abbr": "DMV",
-        "kind": "catalogue",
-        "url": "https://jaypeebrothers.s3.amazonaws.com/catalogue/pdf/2ab684bb-0af1-4f76-8402-e6e3faeff8ae_Biochemistry_Catalogue_2025-26.pdf"
+        "kind": "unavailable",
+        "cover": "https://dnamart.in/cdn/shop/files/9789366160559_43962d50-03d0-4582-90ea-0707fc847cbb.jpg?crop=center&height=800&v=1753782858&width=800"
       },
       {
         "title": "Biochemistry",
