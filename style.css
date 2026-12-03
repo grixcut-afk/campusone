@@ -254,3 +254,5 @@ details.card>.form{margin-top:.75rem}
 }
 .hero-create-profile:hover { background: #422d86; }
 .hero-create-profile:focus-visible { outline-color: #fff; }
+
+.study-links .study-download { color: #fff; padding: .38rem .7rem; }

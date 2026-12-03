@@ -425,23 +425,24 @@ function life() {
     card('Lost and found',shared(CAMPUS.lostFound,'No items listed.'))+
     card('Campus directory',shared(CAMPUS.directory,'No contacts listed yet.'))+'</div>';
 }
-const studyLinkLabels={pdf:'Open full PDF',download:'Get free manual',sample:'Open sample PDF',publisher:'View publisher',record:'View library record'};
+const studyLinkLabels={pdf:'Download full PDF',pdfPage:'Get full PDF from OpenStax',download:'Get free manual',sample:'Open sample PDF',publisher:'View publisher',record:'View library record'};
 function studyBook(book) {
   const cover=safeUrl(book.cover);
   const url=safeUrl(book.url);
   const source=safeUrl(book.source);
+  const fullText = book.kind === 'pdf' || book.kind === 'pdfPage';
   const coverIcon='<span class="study-cover" aria-hidden="true"><span>'+escape(book.abbr)+'</span>'+
     (book.volume?'<small>'+escape(book.volume)+'</small>':'')+
     (cover?'<img src="'+cover+'" width="48" height="64" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</span>';
   return '<li class="study-book">'+coverIcon+'<div class="study-book-info">'+
     '<h3>'+escape(book.title)+'</h3><p class="meta">'+escape(book.author)+'</p><div class="study-links">'+
-    (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="'+escape(studyLinkLabels[book.kind]+' · '+book.title)+'">'+escape(studyLinkLabels[book.kind])+'</a>':'')+
+    (url?'<a'+(fullText?' class="button study-download"':'')+' href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="'+escape(studyLinkLabels[book.kind]+' · '+book.title)+'">'+escape(studyLinkLabels[book.kind])+'</a>':'')+
     (source?'<a href="'+source+'" target="_blank" rel="noopener noreferrer" aria-label="'+escape('Download page · '+book.title)+'">Download page</a>':'')+
     (book.kind==='unavailable'?'<span class="meta">Free full PDF unavailable</span>':'')+
     '</div></div></li>';
 }
 function studyPage() {
-  return head('Study material','First-year MBBS textbooks and free study resources. Full PDFs, samples, and publisher listings are labeled below.')+
+  return head('Study material','First-year MBBS resources by subject. Full downloads, samples and catalogue entries are labeled separately.')+
     '<div class="study-shelf">'+subjects.map((subject,index)=>{
       const books=CAMPUS.studyBooks?.[subject]??[];
       return '<section class="card study-subject study-subject-'+index+'"><h2>'+escape(subject)+'</h2>'+

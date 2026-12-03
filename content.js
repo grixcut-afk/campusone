@@ -144,22 +144,24 @@ const CAMPUS = {
         "author": "Rachel Koshi · Oxford University Press",
         "abbr": "CMPA",
         "kind": "publisher",
-        "url": "https://india.oup.com/contentlisting/?listingType=Subject&subjectSeriesCode=medicine-anatomyphysiology"
+        "url": "https://india.oup.com/contentlisting/?listingType=Subject&subjectSeriesCode=medicine-anatomyphysiology",
+        "cover": "study-covers/cmpa.webp"
       },
       {
         "title": "Inderbir Singh’s Textbook of Human Histology",
         "author": "Pushpalatha K. · Jaypee",
         "abbr": "ISH",
         "kind": "publisher",
-        "url": "https://www.jaypeedigital.com/book/9789372026733"
+        "url": "https://www.jaypeedigital.com/book/9789372026733",
+        "cover": "study-covers/ish.webp"
       },
       {
         "title": "Anatomy and Physiology 2e",
         "author": "OpenStax · Rice University",
         "abbr": "A&P",
-        "kind": "pdf",
-        "url": "https://assets.openstax.org/oscms-prodcms/media/documents/Anatomy_and_Physiology_2e_-_WEB_c9nD9QL.pdf",
-        "source": "https://openstax.org/details/books/anatomy-and-physiology-2e"
+        "kind": "pdfPage",
+        "url": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+        "cover": "study-covers/a-p.webp"
       },
       {
         "title": "Michigan Histology Laboratory Manual",
@@ -190,15 +192,16 @@ const CAMPUS = {
         "author": "K. Sembulingam & Prema Sembulingam · Jaypee",
         "abbr": "EMP",
         "kind": "sample",
-        "url": "https://asset.ejaypee.com/sample-chapters/9789366165714.pdf"
+        "url": "https://asset.ejaypee.com/sample-chapters/9789366165714.pdf",
+        "cover": "study-covers/emp.webp"
       },
       {
         "title": "Anatomy and Physiology 2e",
         "author": "OpenStax · Rice University",
         "abbr": "A&P",
-        "kind": "pdf",
-        "url": "https://assets.openstax.org/oscms-prodcms/media/documents/Anatomy_and_Physiology_2e_-_WEB_c9nD9QL.pdf",
-        "source": "https://openstax.org/details/books/anatomy-and-physiology-2e"
+        "kind": "pdfPage",
+        "url": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+        "cover": "study-covers/a-p.webp"
       }
     ],
     "Biochemistry": [
@@ -214,14 +217,16 @@ const CAMPUS = {
         "author": "U. Satyanarayana & U. Chakrapani · Elsevier",
         "abbr": "US",
         "kind": "publisher",
-        "url": "https://shop.elsevier.com/books/set-of-biochemistry-6th-edition-biochemistry-review-and-assessment-includes-mcqs-clinical-case-studies-viva-short-questions-1st-edition/satyanarayana/978-81-312-6941-1"
+        "url": "https://shop.elsevier.com/books/set-of-biochemistry-6th-edition-biochemistry-review-and-assessment-includes-mcqs-clinical-case-studies-viva-short-questions-1st-edition/satyanarayana/978-81-312-6941-1",
+        "cover": "study-covers/us.webp"
       },
       {
         "title": "Harper’s Illustrated Biochemistry",
         "author": "Peter J. Kennelly and colleagues · McGraw Hill",
         "abbr": "HIB",
         "kind": "publisher",
-        "url": "https://accessmedicine.mhmedical.com/book.aspx?bookid=3634"
+        "url": "https://accessmedicine.mhmedical.com/book.aspx?bookid=3634",
+        "cover": "study-covers/hib.webp"
       },
       {
         "title": "Biochemistry Free For All",
@@ -239,7 +244,8 @@ const CAMPUS = {
         "author": "K. Park · Banarsidas Bhanot",
         "abbr": "PSM",
         "kind": "record",
-        "url": "https://libopac.nimhans.ac.in/bib/129839"
+        "url": "https://libopac.nimhans.ac.in/bib/129839",
+        "cover": "study-covers/psm.webp"
       },
       {
         "title": "Principles of Epidemiology in Public Health Practice",
@@ -247,14 +253,17 @@ const CAMPUS = {
         "abbr": "CDC",
         "kind": "pdf",
         "url": "https://stacks.cdc.gov/view/cdc/13178/cdc_13178_DS1.pdf",
-        "source": "https://stacks.cdc.gov/view/cdc/13178"
+        "source": "https://stacks.cdc.gov/view/cdc/13178",
+        "cover": "study-covers/cdc.webp"
       },
       {
         "title": "Basic Epidemiology",
         "author": "Ruth Bonita, Robert Beaglehole & Tord Kjellström · WHO",
         "abbr": "WHO",
-        "kind": "publisher",
-        "url": "https://www.who.int/publications/b/31231"
+        "kind": "pdf",
+        "url": "https://www.medbox.org/dl/5e148832db60a2044c2d1ba3",
+        "cover": "study-covers/who.webp",
+        "source": "https://www.who.int/publications/b/31231"
       }
     ]
   },
