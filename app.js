@@ -25,7 +25,6 @@ let statusTimer;
 try { state = {...defaultState,...JSON.parse(localStorage.getItem(key))}; } catch {}
 let selectedMenu = '';
 let selectedClass = '';
-let audience = 'All audiences';
 
 function status(message) {
   const el = document.querySelector('#status');
@@ -357,10 +356,16 @@ function profile() {
     '<div class="section">'+card('Backup','<p>Keep a copy of your profile and attendance when changing browsers or devices.</p><div class="actions"><button id="export">Download backup</button><label>Restore backup<input type="file" id="import" accept=".json,application/json"></label></div>')+'</div>';
 }
 function noticePage() {
-  const audiences=['All audiences',...new Set(CAMPUS.notices.map(n=>n.audience).filter(Boolean))];
-  const filtered=CAMPUS.notices.filter(n=>audience==='All audiences'||!n.audience||n.audience===audience);
-  return head('Notices','Updates for the batch, hostels and groups.')+
-    card('Announcements','<label>Audience<select id="audience">'+options(audiences,audience)+'</select></label>'+shared(filtered,'No notices for this selection.'));
+  const freshers = CAMPUS.notices.find(item => item.id === 'freshers-party-2026');
+  const otherNotices = CAMPUS.notices.filter(item => item !== freshers);
+  const featuredNotice = freshers ?
+    '<article class="notice-feature"><img class="notice-feature-art" src="freshers-party-art.webp" width="384" height="384" alt="">'+
+    '<div class="notice-feature-body"><div class="notice-feature-meta"><span class="pill">'+escape(freshers.audience)+'</span>'+
+    '<time datetime="'+escape(freshers.date)+'">'+escape(prettyDate(freshers.date))+'</time></div>'+
+    '<h2>'+escape(freshers.title)+'</h2><p>'+escape(freshers.text)+'</p></div></article>' : '';
+  const announcements = otherNotices.length || !freshers ?
+    card('Announcements',shared(otherNotices,'No notices published yet.')) : '';
+  return head('Notices','Updates for the ASIMSR MBBS 2026 batch.')+featuredNotice+announcements;
 }
 function academicPage() {
   return head('Academics','MBBS 2026 study materials and academic dates.')+'<div class="grid">'+
@@ -504,7 +509,6 @@ main.addEventListener('change',async event=>{
     attendanceDate=value;render();document.querySelector('#attendance-date').focus();
   }
   if(id==='class-date'&&validDate(value)){selectedClass=value;render();document.querySelector('#class-date').focus();}
-  if(id==='audience'){audience=value;render();document.querySelector('#audience').focus();}
   if(id==='import'&&files.length) {
     try{
       if(files[0].size>4200000)throw new Error();
@@ -570,7 +574,7 @@ render();
 function showFreshersNotice() {
   const notice = CAMPUS.notices.find(item => item.id === 'freshers-party-2026');
   if (!notice || clock().date > notice.date) return;
-  const storageKey = 'campusone.seen.' + notice.id;
+  const storageKey = 'campusone.seen.' + notice.id + '.art';
   try {
     if (sessionStorage.getItem(storageKey)) return;
     sessionStorage.setItem(storageKey, '1');
@@ -580,7 +584,7 @@ function showFreshersNotice() {
   popup.className = 'freshers-popup';
   popup.setAttribute('aria-label', notice.title + ' announcement');
   popup.innerHTML =
-    '<img src="freshers-party.webp" width="64" height="64" alt="">' +
+    '<img src="freshers-party-art.webp" width="64" height="64" alt="">' +
     '<div><strong>' + escape(notice.title) + '</strong><p>' +
     escape(prettyDate(notice.date) + ' · ' + notice.audience) + '</p>' +
     '<a href="#notices">View notice</a></div>' +
