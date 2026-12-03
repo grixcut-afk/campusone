@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggestions · CampusOne</title><link rel="stylesheet" href="student-forms.css"><script defer src="student-forms.js"></script><link rel="stylesheet" href="footer.css?v=back-link-1"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggestions · CampusOne</title><link rel="stylesheet" href="student-forms.css?v=toast-1"><script defer src="student-forms.js?v=toast-1"></script><link rel="stylesheet" href="footer.css?v=back-link-1"></head>
 <body><main><a class="back-home" href="./#home"><span class="back-home-icon" aria-hidden="true">←</span>Back to CampusOne</a><article><header><img src="icon.webp" width="44" height="44" alt=""><h1>Suggest a feature</h1><p>What would make campus life easier for your batch?</p></header>
 <form data-kind="Feature suggestion"><label>What should we add?<input type="text" name="idea" required maxlength="160" placeholder="e.g. Exam reminders"></label><label>How would it help? (optional)<textarea name="details" rows="4" maxlength="4000"></textarea></label>
-<label>Email for a reply (optional)<input type="email" name="email" autocomplete="email"></label><button>Send idea</button><p role="status" aria-live="polite"></p></form></article></main><footer class="site-footer" aria-label="CampusOne footer">
+<label>Email for a reply (optional)<input type="email" name="email" autocomplete="email"></label><button>Send idea</button></form></article></main><footer class="site-footer" aria-label="CampusOne footer">
   <div class="footer-inner">
     <div class="footer-columns">
       <div class="footer-intro">
@@ -25,4 +25,8 @@
     <p class="footer-credit">© 2026 CampusOne · Built for the ASIMSR MBBS 2026 batch</p>
   </div>
 </footer>
+<div class="form-toast" hidden>
+  <p role="status" aria-atomic="true"></p>
+  <button type="button" aria-label="Dismiss notification">×</button>
+</div>
 </body></html>

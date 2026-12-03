@@ -4,6 +4,21 @@ try {
 } catch {}
 const form = document.querySelector('form');
 const issues = document.querySelector('#issues');
+const toast = document.querySelector('.form-toast');
+const status = toast.querySelector('[role=status]');
+let toastTimer;
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.hidden = true;
+}
+function showToast(message, type) {
+  clearTimeout(toastTimer);
+  toast.hidden = false;
+  toast.dataset.type = type;
+  status.textContent = message;
+  toastTimer = setTimeout(hideToast, 7000);
+}
+toast.querySelector('button').addEventListener('click', hideToast);
 form.addEventListener('change', () => {
   if (issues) {
     issues.hidden = !['No','Partly'].includes(form.elements.experience.value);
@@ -14,14 +29,16 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const button = form.querySelector('button');
   if (button.disabled) return;
-  const status = form.querySelector('[role=status]');
   const data = new FormData(form);
   const fields = Object.fromEntries(data);
+  if (!fields.email?.trim()) delete fields.email;
   const selectedIssues = data.getAll('issue');
   delete fields.issue;
   if (selectedIssues.length) fields.issues = selectedIssues.join(', ');
   button.disabled = true;
-  status.textContent = 'Sending…';
+  hideToast();
+  const label = button.textContent;
+  button.textContent = 'Sending…';
   try {
     const response = await fetch('https://api.web3forms.com/submit', {
       method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'},
@@ -29,9 +46,15 @@ form.addEventListener('submit', async event => {
     });
     if (!response.ok || !(await response.json()).success) throw Error();
     form.reset();
-    if (issues) issues.hidden = true;
-    status.textContent = 'Thank you! Your message has been sent.';
+    if (issues) {
+      issues.hidden = true;
+      issues.disabled = true;
+    }
+    showToast('Submission received. Thank you!', 'success');
   } catch {
-    status.textContent = 'Could not send. Your answers are here so you can try again.';
-  } finally { button.disabled = false; }
+    showToast('Could not submit. Your answers are still here. Please try again.', 'error');
+  } finally {
+    button.textContent = label;
+    button.disabled = false;
+  }
 });

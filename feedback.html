@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feedback · CampusOne</title><link rel="stylesheet" href="student-forms.css"><script defer src="student-forms.js"></script><link rel="stylesheet" href="footer.css?v=back-link-1"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feedback · CampusOne</title><link rel="stylesheet" href="student-forms.css?v=toast-1"><script defer src="student-forms.js?v=toast-1"></script><link rel="stylesheet" href="footer.css?v=back-link-1"></head>
 <body><main><a class="back-home" href="./#home"><span class="back-home-icon" aria-hidden="true">←</span>Back to CampusOne</a><article><header><img src="icon.webp" width="44" height="44" alt=""><h1>Student feedback</h1><p>Tell us about your experience with CampusOne.</p></header>
 <form data-kind="Student feedback"><fieldset><legend>Which section did you use?</legend><div class="choices"><label class="choice"><input required type="radio" name="section" value="Overview"> Overview</label>
 <label class="choice"><input required type="radio" name="section" value="Mess menu"> Mess menu</label>
@@ -12,7 +12,7 @@
 <label class="choice"><input required type="radio" name="experience" value="No"> No</label></div></fieldset>
 <fieldset id="issues" hidden><legend>What went wrong?</legend><div class="choices"><label class="choice"><input type="checkbox" name="issue" value="Incorrect information"> Incorrect information</label><label class="choice"><input type="checkbox" name="issue" value="Something broke"> Something broke</label><label class="choice"><input type="checkbox" name="issue" value="Hard to use"> Hard to use</label><label class="choice"><input type="checkbox" name="issue" value="Other"> Other</label></div></fieldset>
 <label>Anything to add? (optional)<textarea name="details" rows="3" maxlength="4000"></textarea></label>
-<label>Email for a reply (optional)<input type="email" name="email" autocomplete="email"></label><button>Send feedback</button><p role="status" aria-live="polite"></p></form></article></main><footer class="site-footer" aria-label="CampusOne footer">
+<label>Email for a reply (optional)<input type="email" name="email" autocomplete="email"></label><button>Send feedback</button></form></article></main><footer class="site-footer" aria-label="CampusOne footer">
   <div class="footer-inner">
     <div class="footer-columns">
       <div class="footer-intro">
@@ -35,4 +35,8 @@
     <p class="footer-credit">© 2026 CampusOne · Built for the ASIMSR MBBS 2026 batch</p>
   </div>
 </footer>
+<div class="form-toast" hidden>
+  <p role="status" aria-atomic="true"></p>
+  <button type="button" aria-label="Dismiss notification">×</button>
+</div>
 </body></html>
