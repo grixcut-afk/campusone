@@ -128,7 +128,7 @@ function mealFor(now) {
   const tomorrow = new Date(dateAt(now.date).getTime()+86400000);
   return {meal:current??next??CAMPUS.mealTimes[0],date:current||next?now.date:clock(tomorrow).date,live:!!current};
 }
-const mealVotesUrl="https://campusone-meal-votes.akshitpayalnever.chatgpt.site/votes";
+const mealVotesUrl="https://api.campusone-asimsr.online/votes";
 const mealVoteDays=new Map();
 let voterToken='';
 try {
@@ -357,7 +357,7 @@ async function syncStudentProfile(profile) {
   const token = localStorage.getItem(tokenKey) || crypto.randomUUID();
   localStorage.setItem(tokenKey, token);
   const {name,roll,gender,status,interests,bio,photo} = profile;
-  const response = await fetch('https://campusone-meal-votes.akshitpayalnever.chatgpt.site/profiles', {
+  const response = await fetch('https://api.campusone-asimsr.online/profiles', {
     method:'POST',
     credentials:'omit',
     headers:{'Content-Type':'application/json','X-Voter-Token':token},
