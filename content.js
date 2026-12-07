@@ -48,6 +48,48 @@ const CAMPUS = {
       Snacks: ["Puchka (1 plate)","Sauce","Hot tea"],
       Dinner: ["Green salad","Soyabean aloo","Moong dal fry","Rice","Tawa roti"],
     },
+    '2026-12-07': {
+      Breakfast: ["Stuffed gobhi mix paratha","Pickle","Hot tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Gajar beans matar","Punjabi chole","Rice","Tawa roti"],
+      Snacks: ["Corn and mayo sandwich (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Aloo jeera","Arhar dal fry","Jeera rice","Tawa roti"],
+    },
+    '2026-12-08': {
+      Breakfast: ["Indori poha","Milk and cornflakes","Hot tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Boondi raita","Aloo shimla","Amritsari rajma","Jeera rice","Tawa roti"],
+      Snacks: ["Hakka noodles (1 serving)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Sarson saag","Dhaba dal fry","Steamed rice","Methi poori","Jaggery (1 serving)"],
+    },
+    '2026-12-09': {
+      Breakfast: ["Plain paratha with bhaji","Fruit","Hot tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Kadhai paneer","Malka dal fry","Steamed rice","Tawa roti"],
+      Snacks: ["Sprouts chaat (1 serving)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Lauki chana","Chana dal fry","Jeera rice","Tawa roti"],
+    },
+    '2026-12-10': {
+      Breakfast: ["Vegetable vermicelli","Milk and cornflakes","Hot tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Gobhi aloo","Kadhi pakoda","Peas pulao","Tawa roti"],
+      Snacks: ["Papdi bhaji (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Tangy sitaphal","Black chana gravy","Steamed rice","Tawa roti","Rice kheer (1 serving)"],
+    },
+    '2026-12-11': {
+      Breakfast: ["Stuffed aloo paratha","Pickle","Hot tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Cucumber raita","Fried karela mix","Sambar","Carrot pulao","Tawa roti"],
+      Snacks: ["Stuffed Chinese kulcha (1 serving)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Veg kofta curry","Yellow moong dal fry","Peas pulao","Tawa roti"],
+    },
+    '2026-12-12': {
+      Breakfast: ["Vada sambar","Fruit","Hot tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Mixed vegetables","Jaipuri dal fry","Steamed rice","Tawa roti"],
+      Snacks: ["Aloo tikki dahi (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Creamy palak paneer","Masoor dal tadka","Pulao","Tawa roti","Crispy jalebi (1 serving)"],
+    },
+    '2026-12-13': {
+      Breakfast: ["Vegetable mayo toast","Sauce","Hot tea","Bread, butter and jam"],
+      Lunch: ["Green salad","Jeera chaas","Bhature","Pindi chole","Veg pulao","Pickle"],
+      Snacks: ["Bun maska (1 plate)","Sauce","Hot tea"],
+      Dinner: ["Green salad","Patta gobhi matar","Green moong dal fry","Rice","Tawa roti"],
+    },
   },
   effectiveFrom: '2026-10-19',
   // Rows: start, end, subject, format, optional audience, optional detail.
