@@ -81,7 +81,7 @@ function shared(items,empty) {
       (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Open '+escape(item.title)+'</a>':'')+'</article>';
   }),empty);
 }
-// Thumbnails are grouped into three image sheets, in row order.
+// Thumbnails are grouped into image sheets, in row order.
 const foodImages = new Map();
 [
   [
@@ -103,6 +103,13 @@ const foodImages = new Map();
     "Chilli paneer", "Veg fried rice", "Schezwan noodles", "Choco muffins", "Soyabean aloo",
     "Moong dal fry"
   ],
+  [
+    "Pickle", "Gajar beans matar", "Corn and mayo sandwich", "Arhar dal fry", "Indori poha",
+    "Hakka noodles", "Methi poori", "Jaggery", "Plain paratha with bhaji", "Kadhai paneer",
+    "Sprouts chaat", "Lauki chana", "Gobhi aloo", "Papdi bhaji", "Black chana gravy",
+    "Sambar", "Carrot pulao", "Stuffed Chinese kulcha", "Veg kofta curry", "Vada sambar",
+    "Mixed vegetables", "Aloo tikki dahi", "Creamy palak paneer", "Bhature", "Bun maska"
+  ],
 ].forEach((dishes,sheet)=>{
   const size=sheet===2?4:5;
   dishes.forEach((labels,index)=>{
@@ -112,13 +119,26 @@ const foodImages = new Map();
     for(const label of [labels].flat())foodImages.set(label.toLowerCase(),{image,x,y});
   });
 });
+const foodImageAliases = {
+  "stuffed gobhi mix paratha": "gobhi mooli mix paratha",
+  "punjabi chole": "pindi chole",
+  "aloo shimla": "fried shimla aloo",
+  "kadhi pakoda": "punjabi kadhi pakoda",
+  "stuffed aloo paratha": "stuffed aloo pyaz paratha",
+  "fried karela mix": "achari karela mixture",
+  "yellow moong dal fry": "moong dal fry",
+  "crispy jalebi": "jalebi",
+  "jeera chaas": "jeera chaach",
+  "veg pulao": "pulao",
+  "vegetable mayo toast": "coleslaw toast"
+};
 const defaultFoodImage={image:'food-thumb sheet-3',x:100,y:100};
 function mealDishes(date,name) {
   const dishes=CAMPUS.menus[date]?.[name];
   if(!dishes?.length)return '<p class="meta">Dishes to be announced</p>';
   return '<ul class="dish-list" role="list">'+dishes.map(dish=>{
     const label=dish.replace(/ \(1 (?:plate|serving)\)$/i,'').toLowerCase();
-    const {image,x,y}=foodImages.get(label)??defaultFoodImage;
+    const {image,x,y}=foodImages.get(label)??foodImages.get(foodImageAliases[label])??defaultFoodImage;
     return '<li><span class="'+image+'" aria-hidden="true" style="background-position:'+x+'% '+y+'%"></span><span class="dish-name">'+escape(dish)+'</span>'+dishVoteControls(date,name,dish)+'</li>';
   }).join('')+'</ul>';
 }

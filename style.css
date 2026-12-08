@@ -25,6 +25,7 @@
 .food-thumb.sheet-1{background-image:url(food-thumbnails-1.webp);background-size:500% 500%}
 .food-thumb.sheet-2{background-image:url(food-thumbnails-2.webp);background-size:500% 500%}
 .food-thumb.sheet-3{background-image:url(food-thumbnails-3.webp);background-size:400% 400%}
+.food-thumb.sheet-4{background-image:url(food-thumbnails-4.webp);background-size:500% 500%}
 .day-menu .meal-entry{padding:1rem 0}
 .day-menu .meal-entry:last-child{padding-bottom:0}
 .meal-entry h3{margin:0}
