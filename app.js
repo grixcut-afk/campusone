@@ -372,17 +372,36 @@ function attendance(now) {
     '<div class="grid section">'+cards+'</div>'+card('Session history',entries(history,'Your saved sessions will appear here.'));
 }
 const profilePhotoLimit = 5 * 1024 * 1024;
-async function syncStudentProfile(profile) {
+const campusProfileApi = 'https://api.campusone-asimsr.online/profiles';
+const profileEmailConsent = 'campusone-profile-email-v1';
+let profileEmailOption;
+async function showProfileEmailOption() {
+  const container = document.querySelector('#profile-email-option');
+  if (!container) return;
+  try {
+    if (!profileEmailOption) {
+      profileEmailOption=fetch(campusProfileApi+'/email-option', {
+        credentials:'omit', signal:AbortSignal.timeout(6000)
+      }).then(async response=>response.ok && (await response.json()).available===true)
+        .catch(()=>false);
+    }
+    if (await profileEmailOption && container.isConnected) {
+      container.hidden=false;
+      container.querySelector('input').disabled=false;
+    }
+  } catch {}
+}
+async function syncStudentProfile(profile, emailConsent) {
   const tokenKey = key + '.profile-write.' + profile.id;
   const token = localStorage.getItem(tokenKey) || crypto.randomUUID();
   localStorage.setItem(tokenKey, token);
   const {name,roll,gender,status,interests,bio,photo} = profile;
-  const response = await fetch('https://api.campusone-asimsr.online/profiles', {
+  const response = await fetch(campusProfileApi, {
     method:'POST',
     credentials:'omit',
     headers:{'Content-Type':'application/json','X-Voter-Token':token},
     signal:AbortSignal.timeout(12000),
-    body:JSON.stringify({name,roll:Number(roll),gender,status,interests,bio,photo})
+    body:JSON.stringify({name,roll:Number(roll),gender,status,interests,bio,photo,...(emailConsent ? {emailConsent} : {})})
   });
   if (!response.ok || !(await response.json()).saved) throw new Error('Profile sync failed');
 }
@@ -423,6 +442,9 @@ function profile() {
     '<label>Status (optional)<input name="status" maxlength="80" value="'+escape(p.status)+'"></label>'+
     '<label class="wide">Interests (optional)<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
     '<label class="wide">Bio (optional)<textarea name="bio" rows="3" maxlength="300">'+escape(p.bio)+'</textarea></label>'+
+    (p.name ? '' : '<fieldset class="wide" id="profile-email-option" hidden><legend>Optional email copy</legend>'+
+      '<label><span><input name="emailConsent" type="checkbox" value="'+profileEmailConsent+'" disabled style="width:auto"> I agree to email a copy of my profile details and any photo I attach to the CampusOne administrator.</span></label>'+
+      '<p class="meta">An email service processes this copy. You can create your profile without sending an email.</p></fieldset>')+
     '<div class="actions wide"><button type="submit" aria-describedby="profile-privacy-note">'+(p.name ? 'Save changes' : 'Create profile')+'</button></div>'+
     '<p class="meta wide" id="profile-privacy-note">Profile details and any photo you submit are for the CampusOne administrator, not other students. Avoid adding sensitive information. <a href="privacy.html">Privacy Policy</a></p></form>';
   const extras = [p.gender && ['Gender',p.gender],p.status && ['Status',p.status],p.interests && ['Interests',p.interests],p.bio && ['Bio',p.bio]].filter(Boolean);
@@ -528,6 +550,7 @@ function render() {
       '<p>The WhatsApp group directory is under maintenance.</p>'+
       '<a class="button" href="#home">Back to overview</a></section>'};
   main.innerHTML=screens[route](now);
+  if(route==='profile') void showProfileEmailOption();
   document.title=pages[route]+' · CampusOne';
   refreshDishVotes();
 }
@@ -566,7 +589,11 @@ main.addEventListener('submit',async event=>{
     if(save({attendance:[...state.attendance.filter(r=>r.id!==editing),row]})){editing='';render();status('Session saved.');}
   }
   if(form.id==='profile-form') {
-    const {photo,...fields}=values;
+    const {photo,emailConsent,...fields}=values;
+    const isNew = !state.profile?.name;
+    const consentControl = form.querySelector('input[name="emailConsent"]');
+    const requestedEmailCopy = isNew && consentControl && !consentControl.disabled && consentControl.checked &&
+      emailConsent === profileEmailConsent ? profileEmailConsent : undefined;
     const roll = Number(fields.roll);
     if (!Number.isInteger(roll) || roll < 1 || roll > 250) {
       status('Enter a whole roll number from 1 to 250.');
@@ -587,15 +614,15 @@ main.addEventListener('submit',async event=>{
       if (!profile.name) { status('Enter your name.'); return; }
       if (!save({profile})) return;
       try {
-        await syncStudentProfile(profile);
+        await syncStudentProfile(profile, requestedEmailCopy);
         status('Profile saved.');
       } catch {
-        status('Saved on this device. Open Edit profile and save again to retry syncing.');
+        status(requestedEmailCopy ? 'Saved on this device. The email copy was not confirmed.' : 'Saved on this device. Open Edit profile and save again to retry syncing.');
       }
       render();
     } finally {
       button.disabled = false;
-      button.textContent = 'Save profile';
+      button.textContent = isNew ? 'Create profile' : 'Save changes';
     }
   }
 });
