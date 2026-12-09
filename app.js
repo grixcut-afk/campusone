@@ -423,8 +423,8 @@ function profile() {
     '<label>Status (optional)<input name="status" maxlength="80" value="'+escape(p.status)+'"></label>'+
     '<label class="wide">Interests (optional)<input name="interests" maxlength="150" value="'+escape(p.interests)+'"></label>'+
     '<label class="wide">Bio (optional)<textarea name="bio" rows="3" maxlength="300">'+escape(p.bio)+'</textarea></label>'+
-    '<p class="meta wide">Saving stores your profile in this browser and in CampusOne’s private records. <a href="privacy.html">Privacy Policy</a></p>'+
-    '<div class="actions wide"><button>Save profile</button></div></form>';
+    '<div class="actions wide"><button type="submit" aria-describedby="profile-privacy-note">'+(p.name ? 'Save changes' : 'Create profile')+'</button></div>'+
+    '<p class="meta wide" id="profile-privacy-note">Profile details and any photo you submit are for the CampusOne administrator, not other students. Avoid adding sensitive information. <a href="privacy.html">Privacy Policy</a></p></form>';
   const extras = [p.gender && ['Gender',p.gender],p.status && ['Status',p.status],p.interests && ['Interests',p.interests],p.bio && ['Bio',p.bio]].filter(Boolean);
   const details = extras.length ? '<dl class="notice-details">'+extras.map(([label,value])=>'<dt>'+label+'</dt><dd>'+escape(value)+'</dd>').join('')+'</dl>' : '';
   const editor = p.name ? '<details class="card profile-editor"><summary>Edit profile</summary>'+fields+'</details>' :
