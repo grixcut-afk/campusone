@@ -120,6 +120,13 @@ const foodImages = new Map();
   });
 });
 const foodImageAliases = {
+  "stuffed mix paratha": "gobhi mooli mix paratha",
+  "creamy palak corn": "creamy palak paneer",
+  "plain paratha": "gobhi mooli mix paratha",
+  "papdi chaat": "papdi bhaji",
+  "dry bhaji with plain paratha": "plain paratha with bhaji",
+  "masala pav": "pav bhaji",
+  "stuffed dal cheela with chutney": "stuffed besan cheela with chutney",
   "stuffed gobhi mix paratha": "gobhi mooli mix paratha",
   "punjabi chole": "pindi chole",
   "aloo shimla": "fried shimla aloo",
