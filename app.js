@@ -77,6 +77,7 @@ function shared(items,empty) {
     const url = safeUrl(item.url);
     return '<article class="entry"><h3>'+escape(item.title)+'</h3>'+
       (item.date||item.audience?'<p class="meta">'+escape([item.date,item.audience].filter(Boolean).join(' · '))+'</p>':'')+
+      (item.thumbnail?'<img src="'+safeUrl(item.thumbnail)+'" width="144" height="96" loading="lazy" decoding="async" style="display:block;max-width:100%;object-fit:cover;border-radius:8px" alt="'+escape(item.thumbnailAlt||'')+'">':'')+
       (item.text?'<p>'+escape(item.text)+'</p>':'')+noticeDetails(item)+
       (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Open '+escape(item.title)+'</a>':'')+'</article>';
   }),empty);

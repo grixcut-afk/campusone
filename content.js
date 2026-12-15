@@ -354,6 +354,16 @@ const CAMPUS = {
   // Content entries: {title, text, audience, date, url, archived}. Only title is required.
   notices: [
     {
+      id: 'white-coat-ceremony-2026',
+      title: 'White Coat Ceremony',
+      date: '2026-12-16',
+      audience: 'MBBS 2026',
+      text: 'The White Coat Ceremony is scheduled for Wednesday, 16 December 2026.',
+      venue: 'LT 3',
+      thumbnail: 'white-coat-ceremony.webp',
+      thumbnailAlt: 'Illustrative photo of a white coat and stethoscope',
+    },
+    {
       id: 'freshers-party-2026',
       title: 'Freshers Party',
       date: '2026-12-12',
