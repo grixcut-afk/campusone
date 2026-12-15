@@ -351,16 +351,16 @@ const CAMPUS = {
       }
     ]
   },
-  // Content entries: {title, text, audience, date, url}. Only title is required.
+  // Content entries: {title, text, audience, date, url, archived}. Only title is required.
   notices: [
     {
       id: 'freshers-party-2026',
       title: 'Freshers Party',
       date: '2026-12-12',
       audience: 'MBBS 2026',
-      text: 'ASIMSR is organising a Freshers Party to welcome the first-year MBBS 2026 batch.',
+      text: 'This event is over. It was organised to welcome the first-year MBBS 2026 batch.',
       venue: 'ASIMSR college campus',
-      startTime: 'To be announced',
+      archived: true,
     },
   ],
   resources: [],

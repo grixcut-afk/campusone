@@ -295,7 +295,7 @@ function home(now) {
     '<a class="button hero-secondary" href="#attendance">Attendance · Coming soon</a></div></section>'+
     '<div id="meal-feature">'+featured(now)+'</div><div class="grid">'+
     card('Today’s classes','<div id="today-classes">'+(next.length?classList(next,now,now.date):'<p class="meta">No more sessions listed today.</p>')+'</div><p>'+link('classes','View timetable')+'</p>')+
-    card('Latest notices',shared(CAMPUS.notices.slice(0,3),'No notices published yet.')+'<p>'+link('notices','See notices')+'</p>')+
+    card('Latest notices',shared(CAMPUS.notices.filter(item=>!item.archived).slice(0,3),'No current notices.')+'<p>'+link('notices','See notices')+'</p>')+
     card('Attendance','<p class="meta">Coming soon</p>'+link('attendance','View attendance section'))+
     card('Coming up',shared(CAMPUS.events.filter(item=>!item.date||item.date>=now.date).slice(0,3),'No upcoming events or exams listed.')+'<p>'+link('life','Student life')+'</p>')+'</div><div class="grid">'+
     card('Student feedback','<p>Tell us how a part of CampusOne worked for you.</p><a class="button" href="feedback.html">Give feedback</a>')+
@@ -463,15 +463,19 @@ function profile() {
 }
 function noticePage() {
   const freshers = CAMPUS.notices.find(item => item.id === 'freshers-party-2026');
-  const otherNotices = CAMPUS.notices.filter(item => item !== freshers);
+  const otherNotices = CAMPUS.notices.filter(item => !item.archived && item !== freshers);
+  const pastNotices = CAMPUS.notices.filter(item => item.archived && item !== freshers);
   const featuredNotice = freshers ?
     '<article class="notice-feature"><img class="notice-feature-art" src="freshers-party-art.webp" width="384" height="384" alt="">'+
     '<div class="notice-feature-body"><div class="notice-feature-meta"><span class="pill">'+escape(freshers.audience)+'</span>'+
     '<time datetime="'+escape(freshers.date)+'">'+escape(prettyDate(freshers.date))+'</time></div>'+
     '<h2>'+escape(freshers.title)+'</h2><p>'+escape(freshers.text)+'</p>'+noticeDetails(freshers)+'</div></article>' : '';
-  const announcements = otherNotices.length || !freshers ?
-    card('Announcements',shared(otherNotices,'No notices published yet.')) : '';
-  return head('Notices','Updates for the ASIMSR MBBS 2026 batch.')+featuredNotice+announcements;
+  const announcements = otherNotices.length || !freshers || freshers.archived ?
+    card('Announcements',shared(otherNotices,'No current notices.')) : '';
+  const archived = (freshers?.archived ? featuredNotice : '')+(pastNotices.length ? shared(pastNotices,'') : '');
+  return head('Notices','Updates for the ASIMSR MBBS 2026 batch.')+
+    (freshers?.archived ? '' : featuredNotice)+announcements+
+    (freshers?.archived || pastNotices.length ? card('Past notices',archived) : '');
 }
 function academicPage() {
   return head('Academics','MBBS 2026 study materials and academic dates.')+'<div class="grid">'+
@@ -761,7 +765,7 @@ render();
 
 function showFreshersNotice() {
   const notice = CAMPUS.notices.find(item => item.id === 'freshers-party-2026');
-  if (!notice || clock().date > notice.date) return;
+  if (!notice || notice.archived || clock().date > notice.date) return;
   const storageKey = 'campusone.seen.' + notice.id + '.art';
   try {
     if (sessionStorage.getItem(storageKey)) return;
